@@ -1,7 +1,6 @@
 ﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using PrintDev.Controls;
@@ -9,7 +8,6 @@ using PrintDev.Core.Hotkeys;
 using PrintDev.Core.Infrastructure;
 using PrintDev.Core.Maintenance;
 using PrintDev.Core.Runtime;
-using PrintDev.Core.Screens;
 using PrintDev.Theme;
 
 namespace PrintDev.Settings;
@@ -19,8 +17,6 @@ namespace PrintDev.Settings;
 /// </summary>
 public partial class SettingsWindow : Window
 {
-    private const int WM_GETMINMAXINFO = 0x0024;
-
     private readonly SettingsViewModel _model;
     private readonly IAppPaths _paths;
     private readonly HotkeyManager _hotkeys;
@@ -58,8 +54,7 @@ public partial class SettingsWindow : Window
 
         Rail.SelectionChanged += (_, _) => ShowPage(Rail.SelectedIndex);
 
-        MinimizeButton.Click += (_, _) => WindowState = WindowState.Minimized;
-        MaximizeButton.Click += (_, _) => ToggleMaximize();
+        WindowFrame.Attach(this, MaximizeButton, MinimizeButton);
         CloseButton.Click += (_, _) => Close();
 
         ChooseFolderButton.Click += (_, _) => ChooseFolder();
@@ -160,47 +155,6 @@ public partial class SettingsWindow : Window
             }
         }
     }
-
-    /// <inheritdoc/>
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-
-        IntPtr handle = new WindowInteropHelper(this).Handle;
-        WindowPlacement.RoundCorners(handle);
-        HwndSource.FromHwnd(handle)?.AddHook(WndProc);
-    }
-
-    /// <summary>
-    /// Trata <c>WM_GETMINMAXINFO</c>.
-    /// <para>
-    /// Resolve DOIS defeitos com uma solução só. Sem isto, uma janela sem moldura
-    /// nativa, ao maximizar, cobre a barra de tarefas <b>e</b> sangra oito pixels para
-    /// fora da tela em cada lado — porque o Windows a posiciona em (-8, -8) contando com
-    /// a moldura que aqui não existe. Travar o tamanho e a posição na área de trabalho do
-    /// monitor corrige os dois.
-    /// </para>
-    /// </summary>
-    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-    {
-        if (msg != WM_GETMINMAXINFO)
-        {
-            return IntPtr.Zero;
-        }
-
-        DpiScale dpi = VisualTreeHelper.GetDpi(this);
-
-        handled = WindowPlacement.ClampMaximizeToWorkArea(
-            hwnd,
-            lParam,
-            (int)(MinWidth * dpi.DpiScaleX),
-            (int)(MinHeight * dpi.DpiScaleY));
-
-        return IntPtr.Zero;
-    }
-
-    private void ToggleMaximize()
-        => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     /// <summary>
     /// Troca a seção visível.

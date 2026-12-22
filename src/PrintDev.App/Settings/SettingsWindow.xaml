@@ -38,64 +38,6 @@
                             NonClientFrameEdges="None" />
     </shell:WindowChrome.WindowChrome>
 
-    <Window.Resources>
-        <!-- Botao da barra de titulo: desenhado por nos, sem glifo de fonte de sistema. -->
-        <Style x:Key="CaptionButton" TargetType="Button">
-            <Setter Property="Width" Value="46" />
-            <Setter Property="Height" Value="36" />
-            <Setter Property="Cursor" Value="Arrow" />
-            <!-- Fora do Tab, como em toda janela do Windows: pelo teclado, Alt+Espaco. -->
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" Background="Transparent" CornerRadius="6">
-                            <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                  Stroke="{DynamicResource Brush.Text.Secondary}"
-                                  StrokeThickness="1.2"
-                                  x:Name="Glyph"
-                                  Width="11" Height="11" Stretch="Uniform"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background"
-                                        Value="{DynamicResource Brush.Surface.Hover}" />
-                                <Setter TargetName="Glyph" Property="Stroke"
-                                        Value="{DynamicResource Brush.Text.Primary}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" Background="Transparent" CornerRadius="6">
-                            <Path Data="M 1,1 L 10,10 M 10,1 L 1,10"
-                                  Stroke="{DynamicResource Brush.Text.Secondary}"
-                                  x:Name="Glyph"
-                                  StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Width="11" Height="11" Stretch="Uniform"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background"
-                                        Value="{DynamicResource Brush.Danger}" />
-                                <Setter TargetName="Glyph" Property="Stroke" Value="#FFFFFFFF" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="48" />
@@ -122,11 +64,10 @@
                  engole o redimensionamento - dai o recuo a direita. -->
             <ui:Stack Orientation="Horizontal" Spacing="0"
                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0">
-                <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}"
+                <Button x:Name="MinimizeButton" Style="{StaticResource Button.Caption}"
                         Tag="M 1,6 L 11,6" ToolTip="Minimizar" />
-                <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}"
-                        Tag="M 1,1 L 11,1 L 11,11 L 1,11 Z" ToolTip="Maximizar" />
-                <Button x:Name="CloseButton" Style="{StaticResource CloseButton}" ToolTip="Fechar" />
+                <Button x:Name="MaximizeButton" Style="{StaticResource Button.Caption}" />
+                <Button x:Name="CloseButton" Style="{StaticResource Button.CaptionClose}" ToolTip="Fechar" />
             </ui:Stack>
         </Grid>
 
