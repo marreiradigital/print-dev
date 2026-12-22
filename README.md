@@ -821,7 +821,6 @@ Feito por **[Paulo Marreira](https://marreira.dev)**
 
 Bibliotecas de terceiros, todas de licença permissiva:
 [Hardcodet.NotifyIcon.Wpf](https://github.com/hardcodet/wpf-notifyicon) (MIT) ·
-[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (MIT) ·
 [Serilog](https://serilog.net) (Apache-2.0) ·
 [Archivo](https://github.com/Omnibus-Type/Archivo) e
 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL 1.1) ·

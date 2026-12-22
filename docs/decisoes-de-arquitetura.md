@@ -68,9 +68,11 @@ Cada uma precisa justificar por que o nativo não serve.
 | Pacote | Por que não dá para fazer nativo |
 |---|---|
 | `Hardcodet.NotifyIcon.Wpf` | Ver item 3. Zero dependências, MIT, alvo `net8.0`. Não trocar por `H.NotifyIcon.Wpf`: a versão 2.4.1 abandonou o .NET 8 (só `net462` e `net10.0`). |
-| `CommunityToolkit.Mvvm` | `[ObservableProperty]` e `[RelayCommand]` por gerador de código. O caminho nativo seriam dezenas de linhas de `INotifyPropertyChanged` por ViewModel, e são cerca de doze. |
 | `Serilog` e `Serilog.Sinks.File` | `Microsoft.Extensions.Logging` **não tem provedor de arquivo na caixa** (só Console, Debug e EventSource). O app roda sem console: arquivo é a única forma de diagnosticar. |
 | `Microsoft.Extensions.DependencyInjection` | Ordenar o `Dispose` de cerca de vinte serviços (atalhos, bandeja, observador de arquivo, log) na mão é fonte garantida de vazamento. Fixado na linha 8.0.x para não subir acima do runtime instalado. |
+
+`CommunityToolkit.Mvvm` saiu na 0.1.7: foi escolhido contando com cerca de doze ViewModels, e o
+programa tem um, que lê e escreve direto no serviço de configurações. Nenhum código o usava.
 
 Recusados de propósito: `Microsoft.Extensions.Hosting` (o `Application` do WPF já manda no ciclo de
 vida; dois donos do encerramento produzem o clássico app que não fecha), `Newtonsoft.Json`
