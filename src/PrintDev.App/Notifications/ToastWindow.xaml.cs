@@ -160,6 +160,12 @@ public partial class ToastWindow : Window
     /// <summary>Esperando uma resposta: não sai da tela para dar lugar a outro aviso.</summary>
     internal bool IsHeld => _hold;
 
+    /// <summary>
+    /// No meio de um envio para a nuvem, ou da pergunta antes dele. A resposta aparece neste
+    /// aviso, então nenhuma outra ação o tira da tela.
+    /// </summary>
+    internal bool AwaitsCloud { get; private set; }
+
     /// <summary>Onde a captura deste aviso aconteceu: decide o monitor em que ele fica.</summary>
     internal PixelRect Near { get; set; }
 
@@ -172,6 +178,7 @@ public partial class ToastWindow : Window
     internal void Enter()
     {
         _entered = true;
+        Announce();
 
         Motion.Animate(Root, OpacityProperty, 1, Motion.Enter);
         Motion.Animate(Slide, TranslateTransform.XProperty, 0, Motion.Enter, from: SlideDistance);
@@ -377,11 +384,9 @@ public partial class ToastWindow : Window
         StatusIcon.SetResourceReference(Controls.Icon.ForegroundProperty, brush);
         Headline.Text = headline;
 
-        // Quem usa leitor de tela nao ve o aviso aparecer: a mudanca precisa ser dita.
-        if (AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+        if (_entered)
         {
-            UIElementAutomationPeer.CreatePeerForElement(Headline)
-                ?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+            Announce();
         }
 
         bool waiting = icon == "Icon.Spinner" && Motion.Enabled;
@@ -389,6 +394,20 @@ public partial class ToastWindow : Window
             ? new DoubleAnimation(0, 360, TimeSpan.FromMilliseconds(900)) { RepeatBehavior = RepeatBehavior.Forever }
             : null;
         StatusSpin.BeginAnimation(RotateTransform.AngleProperty, spin);
+    }
+
+    /// <summary>
+    /// Avisa o leitor de tela do que está escrito. Quem usa um não vê o aviso aparecer, e ele
+    /// nunca recebe o foco: sem isto não haveria sinal nenhum. Antes de a janela estar na
+    /// tela o anúncio se perde, e por isso o primeiro sai ao entrar em cena.
+    /// </summary>
+    private void Announce()
+    {
+        if (AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+        {
+            UIElementAutomationPeer.CreatePeerForElement(Headline)
+                ?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
     }
 
     /// <summary>O desfecho normal: a captura está salva, ou pelo menos copiada.</summary>
@@ -465,6 +484,13 @@ public partial class ToastWindow : Window
     /// </summary>
     internal void ShowPathCopied()
     {
+        // O temporizador se repete: religado num aviso que ja esta saindo, ele bateria para
+        // sempre e prenderia a janela fechada na memoria.
+        if (_dismissing)
+        {
+            return;
+        }
+
         Hold();
 
         // Largura presa: "Copiado" e mais curto, e nem o vizinho nem o icone podem andar.
@@ -492,8 +518,13 @@ public partial class ToastWindow : Window
         ShowConfirmation(false);
         SetStatus("Icon.Spinner", "Brush.Accent.Text", "Enviando para a nuvem…");
 
+        AwaitsCloud = true;
         CloudButton.IsEnabled = false;
         UndoButton.IsEnabled = false;
+
+        // No fim do envio o link vai para a area de transferencia, por cima do caminho que
+        // fosse copiado agora.
+        CopyPathButton.IsEnabled = false;
     }
 
     /// <summary>
@@ -507,6 +538,7 @@ public partial class ToastWindow : Window
     {
         Hold();
         CloudConfirmationAsked = true;
+        AwaitsCloud = true;
         _confirmationAskedAt = DateTime.UtcNow;
 
         SetStatus("Icon.CloudUpload", "Brush.Accent.Text", "A imagem vai sair da sua máquina");
@@ -522,6 +554,7 @@ public partial class ToastWindow : Window
         }
 
         CloudConfirmationAsked = false;
+        AwaitsCloud = false;
         ShowConfirmation(false);
         ShowOutcome();
         Release(_timer.Interval);
@@ -560,8 +593,10 @@ public partial class ToastWindow : Window
             FileName.Visibility = Visibility.Collapsed;
         }
 
+        AwaitsCloud = false;
         CloudButton.IsEnabled = !sent;
         UndoButton.IsEnabled = true;
+        CopyPathButton.IsEnabled = true;
 
         Release(lifetime);
     }
@@ -569,8 +604,18 @@ public partial class ToastWindow : Window
     /// <summary>
     /// Quem trata a ação decide se o aviso some. É o que permite manter o aviso na tela
     /// com a mensagem de erro quando desfazer não dá certo.
+    /// <para>
+    /// De saída ele não aceita mais nada: ainda está visível por um instante, e o segundo
+    /// clique de um clique duplo fixava a captura duas vezes, ou abria dois editores.
+    /// </para>
     /// </summary>
-    private void Raise(ToastAction action) => ActionChosen?.Invoke(this, action);
+    private void Raise(ToastAction action)
+    {
+        if (!_dismissing)
+        {
+            ActionChosen?.Invoke(this, action);
+        }
+    }
 
     // ==================== Miniatura ====================
 

@@ -301,7 +301,7 @@ public sealed class ToastHost
         }
 
         // Com um envio em andamento o aviso fica: e nele que o link vai aparecer.
-        if (!toast.IsHeld)
+        if (!toast.AwaitsCloud)
         {
             toast.Dismiss();
         }
