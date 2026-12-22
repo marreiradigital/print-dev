@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -114,7 +115,7 @@ public partial class AnnotationWindow : Window
     {
         UndoButton.Click += (_, _) => _canvas.Undo();
         RedoButton.Click += (_, _) => _canvas.Redo();
-        CloseButton.Click += (_, _) => CloseOrWarn("Fechar de novo descarta as marcas");
+        CloseButton.Click += (_, _) => Close();
 
         CopyButton.Click += (_, _) => Finish(save: false);
         SaveButton.Click += (_, _) => Finish(save: true);
@@ -169,7 +170,7 @@ public partial class AnnotationWindow : Window
                 return;
 
             case Key.Escape:
-                CloseOrWarn("Esc de novo descarta as marcas");
+                Close();
                 break;
 
             case Key.Z when control:
@@ -208,21 +209,33 @@ public partial class AnnotationWindow : Window
     /// <summary>
     /// Fecha — mas, havendo marcas, só na segunda vez.
     /// <para>
-    /// Esc e o X fechavam direto e jogavam fora todas as marcas, e, com o editor aberto pelo
-    /// seletor, a própria captura. Um gesto a mais por engano custava o trabalho inteiro.
+    /// A pergunta mora aqui, e não em cada botão, porque há várias portas de saída: Esc, o
+    /// X, <c>Alt+F4</c> e o fechar da barra de tarefas. A que ficasse de fora jogaria o
+    /// trabalho fora em silêncio.
     /// </para>
     /// </summary>
-    /// <param name="warning">O que dizer na primeira vez.</param>
-    private void CloseOrWarn(string warning)
+    protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_canvas.HasMarks || DateTime.UtcNow - _closeWarnedAt < TimeSpan.FromSeconds(3))
+        base.OnClosing(e);
+
+        // Com resposta, a pessoa mandou copiar ou salvar: nada se perde.
+        if (DialogResult is not null)
         {
-            Close();
             return;
         }
 
+        // Texto ainda no campo tambem e trabalho. O X nao toma o foco do campo, e sem isto
+        // o que estava escrito sumia sem chegar a virar marca.
+        CommitText();
+
+        if (!_canvas.HasMarks || DateTime.UtcNow - _closeWarnedAt < TimeSpan.FromSeconds(3))
+        {
+            return;
+        }
+
+        e.Cancel = true;
         _closeWarnedAt = DateTime.UtcNow;
-        TitleText.Text = warning;
+        TitleText.Text = "Fechar de novo descarta as marcas";
         TitleText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Warning");
 
         var restore = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };

@@ -160,7 +160,8 @@ pelo próprio Windows.
 - [ ] Cada uma das nove ferramentas. Trocar de uma para outra não muda a imagem de tamanho
       nem de lugar.
 - [ ] A espessura marcada ao abrir é a que sai no desenho.
-- [ ] Com alguma marca na imagem, `Esc` e o X só fecham na segunda vez.
+- [ ] Com alguma marca na imagem, `Esc`, o X e `Alt+F4` só fecham na segunda vez. Com um
+      texto ainda no campo, também: ele vira marca em vez de sumir.
 - [ ] Maximizar o editor: **não cobre a barra de tarefas**.
 - [ ] `Ctrl+Z` e `Ctrl+Y` em sequência.
 - [ ] **Esconder um trecho de texto e conferir no arquivo salvo** que os pixels foram
