@@ -28,13 +28,15 @@ namespace PrintDev.Core.Clipboard;
 /// dados e só é entregue a quem estiver nesta lista; o resto fica com a imagem. Nulo
 /// publica o texto para todo mundo.
 /// </param>
+/// <param name="Html">A marcação, para o formato HTML. Nulo não o publica.</param>
 public sealed record ClipboardPayload(
     CapturedImage? Image,
     string? Text,
     string? FilePath = null,
     bool IncludeFileDrop = false,
     ReadOnlyMemory<byte> Png = default,
-    IReadOnlyCollection<string>? TextOnlyFor = null)
+    IReadOnlyCollection<string>? TextOnlyFor = null,
+    string? Html = null)
 {
     /// <summary>
     /// Monta o que publicar de uma captura, conforme as configurações. Todo caminho que
@@ -46,12 +48,17 @@ public sealed record ClipboardPayload(
     /// <param name="png">O PNG já codificado, quando houver.</param>
     /// <param name="settings">As configurações da área de transferência.</param>
     /// <param name="content">O que publicar.</param>
+    /// <param name="extras">
+    /// Se os formatos extras ligados nas configurações (arquivo e HTML) vão junto. Falso
+    /// quando a pessoa pediu um formato só: com eles, "colar como caminho" anexava o arquivo.
+    /// </param>
     public static ClipboardPayload ForCapture(
         CapturedImage? image,
         string? savedPath,
         ReadOnlyMemory<byte> png,
         ClipboardSettings settings,
-        ClipboardContent content)
+        ClipboardContent content,
+        bool extras = true)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
@@ -68,9 +75,12 @@ public sealed record ClipboardPayload(
             Image: wantsImage ? image : null,
             Text: text,
             FilePath: savedPath,
-            IncludeFileDrop: settings.IncludeFileDrop && savedPath is not null,
+            IncludeFileDrop: extras && settings.IncludeFileDrop && savedPath is not null,
             Png: wantsImage ? png : default,
-            TextOnlyFor: content == ClipboardContent.ImagemECaminho ? settings.TextDestinations : null);
+            TextOnlyFor: content == ClipboardContent.ImagemECaminho ? settings.TextDestinations : null,
+            Html: extras && settings.IncludeHtml && savedPath is not null
+                ? PathTextFormatter.Format(savedPath, PathTextFormat.Html, htmlTemplate: settings.HtmlTemplate)
+                : null);
     }
 }
 
@@ -118,6 +128,8 @@ public sealed class ClipboardWriter : IDisposable
 
     /// <summary>Caminho único, entendido por programas que não leem CF_HDROP.</summary>
     private static readonly Lazy<uint> FileNameW = new(() => NativeMethods.RegisterClipboardFormat("FileNameW"));
+
+    private static readonly Lazy<uint> Html = new(() => NativeMethods.RegisterClipboardFormat(HtmlClipboardFormat.Name));
 
     /// <summary>
     /// Pede aos monitores da área de transferência — o histórico do Win+V inclusive — que
@@ -902,7 +914,7 @@ public sealed class ClipboardWriter : IDisposable
     /// vai por último.
     /// </para>
     /// </summary>
-    private static void BuildBlocks(ClipboardPayload payload, List<(uint, IntPtr)> blocks, bool includeText)
+    internal static void BuildBlocks(ClipboardPayload payload, List<(uint, IntPtr)> blocks, bool includeText)
     {
         if (payload.Image is { } image)
         {
@@ -927,9 +939,17 @@ public sealed class ClipboardWriter : IDisposable
             blocks.Add((FileNameW.Value, AllocateUnicode(payload.FilePath)));
         }
 
+        if (!string.IsNullOrEmpty(payload.Html))
+        {
+            // 5. HTML. Desligado por padrao: em campo de texto rico ele ganha da imagem.
+            //    Nao atrapalha o historico do Win+V, que prefere a imagem - e como o
+            //    navegador copia uma figura.
+            blocks.Add((Html.Value, Allocate(HtmlClipboardFormat.Build(payload.Html))));
+        }
+
         if (includeText && !string.IsNullOrEmpty(payload.Text))
         {
-            // 5. Texto, sempre por ultimo: e o que sobra para quem nao entende imagem.
+            // 6. Texto, sempre por ultimo: e o que sobra para quem nao entende imagem.
             blocks.Add((NativeMethods.CF_UNICODETEXT, AllocateUnicode(payload.Text)));
         }
     }

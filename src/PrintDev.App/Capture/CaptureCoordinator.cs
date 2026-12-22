@@ -650,14 +650,14 @@ public sealed class CaptureCoordinator
     }
 
     /// <summary>
-    /// Publica a captura na área de transferência no formato pedido.
+    /// Publica a captura na área de transferência num formato só, sem os extras.
     /// </summary>
     /// <param name="image">Os pixels. Nulo publica só o que não é imagem.</param>
     /// <param name="savedPath">Onde o arquivo está, se chegou ao disco.</param>
     /// <param name="png">O PNG já codificado, quando houver; senão é codificado aqui.</param>
     /// <param name="content">O que publicar.</param>
     private bool Publish(CapturedImage? image, string? savedPath, ReadOnlyMemory<byte> png, ClipboardContent content)
-        => Publish(ClipboardPayload.ForCapture(image, savedPath, png, _settings.Current.Clipboard, content));
+        => Publish(ClipboardPayload.ForCapture(image, savedPath, png, _settings.Current.Clipboard, content, extras: false));
 
     private bool Publish(ClipboardPayload payload)
     {
@@ -673,11 +673,12 @@ public sealed class CaptureCoordinator
 
     private void LogPublished(ClipboardPayload payload)
         => _log.Information(
-            "Publicado na área de transferência: imagem={Imagem} texto={Texto} caminhoSoParaTerminalEIde={SobDemanda} arquivo={Arquivo}",
+            "Publicado na área de transferência: imagem={Imagem} texto={Texto} caminhoSoParaTerminalEIde={SobDemanda} arquivo={Arquivo} html={Html}",
             payload.Image is not null,
             payload.Text is not null,
             payload.TextOnlyFor is not null,
-            payload.IncludeFileDrop);
+            payload.IncludeFileDrop,
+            payload.Html is not null);
 
     /// <summary>
     /// Republica a última captura num formato só e manda colar.

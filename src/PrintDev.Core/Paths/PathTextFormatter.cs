@@ -46,7 +46,7 @@ public static class PathTextFormatter
             PathTextFormat.Wsl => Quote(ToWsl(path, wslRoot), quotes),
             PathTextFormat.UriFile => ToFileUri(path),
             PathTextFormat.Markdown => Fill(markdownTemplate, name, ToFileUri(path)),
-            PathTextFormat.Html => Fill(htmlTemplate, name, ToFileUri(path)),
+            PathTextFormat.Html => Fill(htmlTemplate, EscapeHtml(name), EscapeHtml(ToFileUri(path))),
             PathTextFormat.SomenteNome => Quote(Path.GetFileName(path), quotes),
             _ => Quote(path, quotes),
         };
@@ -124,6 +124,12 @@ public static class PathTextFormatter
 
     private static string Wrap(string text)
         => text.Length >= 2 && text[0] == '"' && text[^1] == '"' ? text : "\"" + text + "\"";
+
+    /// <summary>
+    /// O "e" comercial é o único caractere que um nome de arquivo pode ter e que muda de
+    /// sentido dentro da marcação: os outros o Windows não deixa usar.
+    /// </summary>
+    private static string EscapeHtml(string text) => text.Replace("&", "&amp;", StringComparison.Ordinal);
 
     /// <summary>
     /// Preenche um modelo. O marcador <c>{aspa}</c> existe para o modelo poder produzir
