@@ -52,6 +52,7 @@
     <Resource Include="Assets\Fonts\*.ttf" />
     <Resource Include="Assets\PrintDev.ico" />
     <None Include="Assets\Fonts\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\Icons\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

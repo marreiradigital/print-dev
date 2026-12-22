@@ -1,0 +1,250 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:PrintDev.Controls">
+
+    <!--
+        O que flutua: a superficie comum, o menu e a dica.
+
+        Aplicados POR TIPO: menu e dica nascem assim em qualquer lugar do programa. Sem
+        isto eles saem com a cara do WPF cru - caixa branca, letra do sistema, coluna cinza
+        a esquerda - no meio de uma interface escura, que e exatamente como a bandeja
+        aparecia.
+    -->
+
+    <!-- ==== SUPERFICIE ==== -->
+    <Style TargetType="ui:Popover">
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface.Elevated}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Popover}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.MD}" />
+        <Setter Property="ShadowRoom" Value="{StaticResource Pad.ShadowRoom}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ui:Popover">
+                    <Grid>
+                        <!--
+                            A sombra sai de uma caixa irma, atras, e fica em cache: sem o
+                            cache ela era desfocada de novo a cada quadro em que qualquer
+                            coisa mexesse no cartao. O cache fica no PAI do elemento com
+                            efeito - no proprio elemento ele guarda so o que entra no
+                            desfoque, e nao o resultado.
+                        -->
+                        <Grid IsHitTestVisible="False">
+                            <Grid.CacheMode>
+                                <BitmapCache />
+                            </Grid.CacheMode>
+                            <Border Margin="{TemplateBinding ShadowRoom}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Background="{TemplateBinding Background}"
+                                    Effect="{DynamicResource Shadow.Popover}" />
+                        </Grid>
+
+                        <!-- ClearTypeHint: janela transparente desliga o ClearType por
+                             precaucao; aqui o fundo do texto e opaco, e ele pode voltar. -->
+                        <Border Margin="{TemplateBinding ShadowRoom}"
+                                MinWidth="{TemplateBinding SurfaceMinWidth}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Background="{TemplateBinding Background}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True"
+                                RenderOptions.ClearTypeHint="Enabled">
+                            <ContentPresenter />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ==== DICA ==== -->
+    <Style TargetType="ToolTip">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <!-- A sombra e a do Popover; esta seria uma segunda, dura, por cima. -->
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <ui:Popover Padding="10,7,10,8" MaxWidth="356"
+                                CornerRadius="{DynamicResource Radius.SM}">
+                        <ContentPresenter>
+                            <ContentPresenter.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                    <Setter Property="LineHeight" Value="18" />
+                                    <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                                </Style>
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
+                    </ui:Popover>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ==== MENU ==== -->
+    <Style TargetType="ContextMenu">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <!-- Escopo de tamanho compartilhado: a coluna dos icones tem a mesma
+                         largura em todos os itens, com ou sem icone. -->
+                    <ui:Popover Padding="6" SurfaceMinWidth="240" Grid.IsSharedSizeScope="True">
+                        <ScrollViewer Style="{DynamicResource Scroll.Overlay}">
+                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </ScrollViewer>
+                    </ui:Popover>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Margin="10,6,10,6" SnapsToDevicePixels="True"
+                            Background="{DynamicResource Brush.Border.Popover}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Um template so, para o item comum e para o que abre um submenu: a diferenca entre
+        os dois e a seta a direita e o Popup, que so existe quando ha o que abrir.
+    -->
+    <Style TargetType="MenuItem">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="10,0,10,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Grid>
+                        <Border x:Name="State" CornerRadius="{DynamicResource Radius.SM}" Opacity="0"
+                                Background="{DynamicResource Brush.Surface.Hover}" />
+
+                        <Grid x:Name="Row" Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="MenuIcon" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="MenuTrailing" />
+                            </Grid.ColumnDefinitions>
+
+                            <ContentPresenter x:Name="Glyph" Grid.Column="0"
+                                              ContentSource="Icon"
+                                              Margin="10,0,0,0"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{DynamicResource Brush.Text.Secondary}" />
+
+                            <ContentPresenter x:Name="Label" Grid.Column="1"
+                                              ContentSource="Header"
+                                              Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+
+                            <TextBlock x:Name="Gesture" Grid.Column="2"
+                                       Style="{StaticResource Type.MonoSmall}"
+                                       Foreground="{DynamicResource Brush.Text.Tertiary}"
+                                       Margin="16,0,12,0"
+                                       VerticalAlignment="Center"
+                                       Text="{TemplateBinding InputGestureText}" />
+
+                            <ui:Icon x:Name="Chevron" Grid.Column="2"
+                                     Data="{StaticResource Icon.ChevronRight}"
+                                     Foreground="{DynamicResource Brush.Text.Tertiary}"
+                                     Margin="16,0,8,0"
+                                     HorizontalAlignment="Right"
+                                     VerticalAlignment="Center"
+                                     Visibility="Collapsed" />
+                        </Grid>
+
+                        <!--
+                            Os deslocamentos descontam a folga da sombra (18 a esquerda, 14 em
+                            cima), a borda e o espaco interno do cartao, para a primeira linha
+                            do submenu ficar na altura da linha que o abriu.
+                        -->
+                        <Popup x:Name="PART_Popup"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               Placement="Right"
+                               HorizontalOffset="-10"
+                               VerticalOffset="-21"
+                               PopupAnimation="Fade"
+                               IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ui:Popover Padding="6" SurfaceMinWidth="220" MaxHeight="560"
+                                        Grid.IsSharedSizeScope="True">
+                                <ScrollViewer Style="{DynamicResource Scroll.Overlay}">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                </ScrollViewer>
+                            </ui:Popover>
+                        </Popup>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="InputGestureText" Value="">
+                            <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Role" Value="SubmenuHeader">
+                            <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
+                        <!-- Realcado cobre o mouse E as setas do teclado: e o mesmo item. -->
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="State"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.06" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="State"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter TargetName="Glyph" Property="TextElement.Foreground"
+                                    Value="{DynamicResource Brush.Text.Primary}" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+                            <Setter TargetName="Glyph" Property="TextElement.Foreground"
+                                    Value="{DynamicResource Brush.Text.Disabled}" />
+                            <Setter TargetName="Glyph" Property="Opacity" Value="0.6" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

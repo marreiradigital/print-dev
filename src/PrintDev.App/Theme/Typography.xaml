@@ -48,12 +48,6 @@
         <Setter Property="LineHeight" Value="20" />
     </Style>
 
-    <Style x:Key="Type.Display" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
-        <Setter Property="FontSize" Value="28" />
-        <Setter Property="LineHeight" Value="34" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
     <Style x:Key="Type.Title" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
         <Setter Property="FontSize" Value="20" />
         <Setter Property="LineHeight" Value="26" />
@@ -76,18 +70,6 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="LineHeight" Value="18" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
-    </Style>
-
-    <!--
-        Rotulo de grupo. Em CAIXA DE FRASE, nunca em caixa alta: o WPF nao tem
-        letter-spacing, e caixa alta sem espacamento fica apertada - ainda pior em
-        portugues acentuado, onde CONFIGURACOES junta os acentos com a linha de cima.
-    -->
-    <Style x:Key="Type.Caption" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
-        <Setter Property="FontSize" Value="11.5" />
-        <Setter Property="LineHeight" Value="15" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
     </Style>
 
     <!--

@@ -33,6 +33,14 @@
     <Color x:Key="Color.Border.Subtle">#FF212836</Color>
     <Color x:Key="Color.Border.Strong">#FF39435A</Color>
     <Color x:Key="Color.Border.Input">#FF2A3243</Color>
+    <!-- Contorno do que flutua (menu, dica, aviso): aparece por cima de qualquer coisa, e
+         a borda dos cartoes some fora do fundo da propria janela. -->
+    <Color x:Key="Color.Border.Popover">#FF2E374A</Color>
+
+    <!-- ==== BARRA DE ROLAGEM ==== -->
+    <Color x:Key="Color.Scroll">#24FFFFFF</Color>
+    <Color x:Key="Color.Scroll.Hover">#3DFFFFFF</Color>
+    <Color x:Key="Color.Scroll.Press">#59FFFFFF</Color>
 
     <!-- ==== TEXTO (contraste medido contra Surface.Base) ==== -->
     <Color x:Key="Color.Text.Primary">#FFEEF1F7</Color>
@@ -47,9 +55,7 @@
     <Color x:Key="Color.Text.OnAccent">#FF0A0A0C</Color>
 
     <!-- ==== ACENTO - magenta de registro ==== -->
-    <Color x:Key="Color.Accent.600">#FFC9007A</Color>
     <Color x:Key="Color.Accent.500">#FFEC008C</Color>
-    <Color x:Key="Color.Accent.400">#FFFF3DA3</Color>
     <Color x:Key="Color.Accent.300">#FFFF8CC6</Color>
     <Color x:Key="Color.Accent.Subtle">#24EC008C</Color>
     <Color x:Key="Color.Accent.Ring">#59EC008C</Color>
@@ -58,7 +64,6 @@
     <Color x:Key="Color.Success">#FF3DDC97</Color>
     <Color x:Key="Color.Warning">#FFFFC245</Color>
     <Color x:Key="Color.Danger">#FFFF6250</Color>
-    <Color x:Key="Color.Info">#FF57B6FF</Color>
     <Color x:Key="Color.Danger.Subtle">#24FF6250</Color>
 
     <!--
@@ -89,6 +94,11 @@
     <SolidColorBrush x:Key="Brush.Border.Subtle" Color="{StaticResource Color.Border.Subtle}" />
     <SolidColorBrush x:Key="Brush.Border.Strong" Color="{StaticResource Color.Border.Strong}" />
     <SolidColorBrush x:Key="Brush.Border.Input" Color="{StaticResource Color.Border.Input}" />
+    <SolidColorBrush x:Key="Brush.Border.Popover" Color="{StaticResource Color.Border.Popover}" />
+
+    <SolidColorBrush x:Key="Brush.Scroll" Color="{StaticResource Color.Scroll}" />
+    <SolidColorBrush x:Key="Brush.Scroll.Hover" Color="{StaticResource Color.Scroll.Hover}" />
+    <SolidColorBrush x:Key="Brush.Scroll.Press" Color="{StaticResource Color.Scroll.Press}" />
 
     <SolidColorBrush x:Key="Brush.Text.Primary" Color="{StaticResource Color.Text.Primary}" />
     <SolidColorBrush x:Key="Brush.Text.Secondary" Color="{StaticResource Color.Text.Secondary}" />
@@ -101,6 +111,7 @@
     <SolidColorBrush x:Key="Brush.Accent.Subtle" Color="{StaticResource Color.Accent.Subtle}" />
     <SolidColorBrush x:Key="Brush.Accent.Ring" Color="{StaticResource Color.Accent.Ring}" />
 
+    <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.Success}" />
     <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
     <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
     <SolidColorBrush x:Key="Brush.Danger.Subtle" Color="{StaticResource Color.Danger.Subtle}" />
@@ -108,5 +119,14 @@
     <SolidColorBrush x:Key="Brush.Veil" Color="{StaticResource Color.Veil}" />
     <SolidColorBrush x:Key="Brush.Sandwich.Outer" Color="{StaticResource Color.Sandwich.Outer}" />
     <SolidColorBrush x:Key="Brush.Sandwich.Inner" Color="{StaticResource Color.Sandwich.Inner}" />
+
+    <!--
+        ==== SOMBRA DO QUE FLUTUA ====
+        Mora aqui, e nao com as outras medidas, porque depende do tema: a que da relevo
+        sobre fundo escuro vira uma mancha sobre fundo claro. O desfoque e curto para caber
+        na folga que o ui:Popover reserva em volta (Pad.ShadowRoom).
+    -->
+    <DropShadowEffect x:Key="Shadow.Popover" BlurRadius="18" ShadowDepth="4" Direction="270"
+                      Opacity="0.50" Color="#000000" RenderingBias="Performance" />
 
 </ResourceDictionary>

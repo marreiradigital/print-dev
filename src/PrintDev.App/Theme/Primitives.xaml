@@ -39,12 +39,14 @@
     <Thickness x:Key="Pad.ButtonSmall">12,0,12,0</Thickness>
     <Thickness x:Key="Pad.Input">12,0,12,0</Thickness>
     <Thickness x:Key="Pad.Toolbar">6</Thickness>
+    <!-- Folga em volta de tudo que flutua, onde a sombra cabe: 18 de desfoque, deslocada 4
+         para baixo. Quem posiciona o popup desconta estes numeros. -->
+    <Thickness x:Key="Pad.ShadowRoom">18,14,18,22</Thickness>
 
     <!-- ==== ALTURAS ==== -->
     <sys:Double x:Key="Size.Control">36</sys:Double>
     <sys:Double x:Key="Size.ControlSmall">30</sys:Double>
     <sys:Double x:Key="Size.NavItem">36</sys:Double>
-    <sys:Double x:Key="Size.Icon">20</sys:Double>
 
     <!--
         ==== RAIOS ====
@@ -65,19 +67,20 @@
         E sombra NUNCA em coisa que se move durante um arrasto: e o caminho mais curto
         para o seletor cair para 20 quadros por segundo em 3286x1080.
     -->
-    <DropShadowEffect x:Key="Shadow.Popover" BlurRadius="32" ShadowDepth="10" Direction="270"
-                      Opacity="0.50" Color="#000000" RenderingBias="Performance" />
     <DropShadowEffect x:Key="Shadow.Floating" BlurRadius="44" ShadowDepth="14" Direction="270"
                       Opacity="0.55" Color="#000000" RenderingBias="Performance" />
-    <DropShadowEffect x:Key="Shadow.Card" BlurRadius="14" ShadowDepth="2" Direction="270"
-                      Opacity="0.07" Color="#0B1020" RenderingBias="Performance" />
+
+    <!--
+        A de menus, dicas e avisos (Shadow.Popover) mora nos tokens de cor: ela muda com o
+        tema.
+    -->
 
     <!--
         ==== MOVIMENTO ====
-        Nenhum LinearEase no projeto inteiro: movimento linear parece mecanico porque
-        nada no mundo fisico se move assim.
+        Duracoes e curva moram em Theme/Motion.cs. Nenhum LinearEase no projeto inteiro:
+        movimento linear parece mecanico porque nada no mundo fisico se move assim. A unica
+        excecao e o que mede tempo ou gira sem parar - a barra que conta o tempo do aviso e
+        o circulo de espera -, em que a velocidade constante E a informacao.
     -->
-
-    <!-- Usado em exatamente DOIS lugares. Mais que isso vira desenho animado. -->
 
 </ResourceDictionary>
