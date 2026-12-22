@@ -142,13 +142,17 @@ public sealed class UpdateServiceTests : IDisposable
         a.Service.Start();
 
         Assert.True(await EsperarAsync(() => a.Instalador.Lancamentos >= 1));
-        Assert.True(await EsperarAsync(() => a.Service.InstaladorPronto is null));
+
+        // Espera o ULTIMO passo da desistencia, que e publicar o resultado. O instalador ja
+        // sai de InstaladorPronto no primeiro passo, antes de a marca ser desfeita: esperar
+        // por ele lia o estado no meio do caminho e este teste falhava de vez em quando.
+        Assert.True(await EsperarAsync(() => a.Service.Last.Status == UpdateStatus.Disponivel));
+        Assert.Null(a.Service.InstaladorPronto);
 
         UpdateState estado = a.Store.Read();
         Assert.Null(estado.LastAttemptTag);
         Assert.Null(estado.ReadyInstaller);
         Assert.False(encerrou);
-        Assert.Equal(UpdateStatus.Disponivel, a.Service.Last.Status);
     }
 
     // ==================== Menu da bandeja + encerramento ====================
