@@ -131,6 +131,10 @@ public sealed record CaptureSettings
     [JsonPropertyName("segundosDoAviso")]
     public double ToastSeconds { get; init; } = 4;
 
+    /// <summary>
+    /// "Repetir a última região" continua valendo depois de fechar o programa. Desligado, a
+    /// região só dura até ele fechar.
+    /// </summary>
     [JsonPropertyName("lembrarUltimaRegiao")]
     public bool RememberLastRegion { get; init; } = true;
 }

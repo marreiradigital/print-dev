@@ -17,6 +17,7 @@ using PrintDev.Core.Maintenance;
 using PrintDev.Core.Ocr;
 using PrintDev.Core.Runtime;
 using PrintDev.Core.Startup;
+using PrintDev.Core.Storage;
 using PrintDev.Core.Updates;
 using PrintDev.Theme;
 using PrintDev.Tray;
@@ -62,6 +63,7 @@ public static class ServiceRegistration
         services.AddSingleton<CapturePipeline>();
         services.AddSingleton<CaptureCountdown>();
         services.AddSingleton<CaptureSound>();
+        services.AddSingleton<LastRegionStore>();
         services.AddSingleton<CaptureCoordinator>();
         services.AddSingleton<TrayIconHost>();
 

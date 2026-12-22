@@ -76,7 +76,7 @@ e execute. Leva menos de um minuto.
 | `PrtSc` | Abre o seletor de área |
 | `Ctrl+PrtSc` | Captura o monitor sob o cursor |
 | `Shift+PrtSc` | Captura a janela em primeiro plano |
-| `Ctrl+Shift+PrtSc` | Repete o último recorte, na mesma posição |
+| `Ctrl+Shift+PrtSc` | Repete o último recorte, na mesma posição, inclusive depois de reiniciar |
 | `Ctrl+Alt+PrtSc` | **Captura com atraso**: conta na tela e abre o seletor no fim |
 | `Ctrl+Shift+V` | Cola a última captura como **caminho** |
 | `Ctrl+Alt+V` | Cola a última captura como **imagem** |

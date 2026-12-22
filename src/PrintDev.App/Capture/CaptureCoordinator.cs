@@ -13,6 +13,7 @@ using PrintDev.Core.Runtime;
 using PrintDev.Notifications;
 using PrintDev.Overlay;
 using PrintDev.Core.Screens;
+using PrintDev.Core.Storage;
 using Serilog;
 
 namespace PrintDev.Capture;
@@ -38,6 +39,7 @@ public sealed class CaptureCoordinator
     private readonly CaptureUndoService _undo;
     private readonly CaptureCountdown _countdown;
     private readonly CaptureSound _sound;
+    private readonly LastRegionStore _regions;
     private readonly ILogger _log;
 
     private LastCapture? _last;
@@ -66,6 +68,7 @@ public sealed class CaptureCoordinator
         CaptureUndoService undo,
         CaptureCountdown countdown,
         CaptureSound sound,
+        LastRegionStore regions,
         ILogger log)
     {
         _pipeline = pipeline;
@@ -79,7 +82,13 @@ public sealed class CaptureCoordinator
         _undo = undo;
         _countdown = countdown;
         _sound = sound;
+        _regions = regions;
         _log = log.ForContext<CaptureCoordinator>();
+
+        if (settings.Current.Capture.RememberLastRegion)
+        {
+            _lastRegion = regions.Read();
+        }
 
         // Desfeita de onde for - aviso, atalho ou bandeja -, a captura deixa de ser a
         // "ultima": os atalhos de colagem forcada republicariam um arquivo na Lixeira.
@@ -225,7 +234,19 @@ public sealed class CaptureCoordinator
 
         // A captura em si sai de _last pelo evento Undone. A regiao tambem: quem desfez
         // pelo atalho errou o recorte, e repeti-lo seria repetir o erro.
-        _lastRegion = PixelRect.Empty;
+        RememberRegion(PixelRect.Empty);
+    }
+
+    private void RememberRegion(PixelRect region)
+    {
+        _lastRegion = region;
+
+        // Fora da thread de interface: e um arquivo minusculo, mas a captura nao espera nem
+        // por ele.
+        if (_settings.Current.Capture.RememberLastRegion)
+        {
+            Task.Run(() => _regions.Write(region));
+        }
     }
 
     /// <summary>
@@ -245,7 +266,7 @@ public sealed class CaptureCoordinator
             // O recorte sai da imagem CONGELADA, e nao de uma nova captura: e o que
             // garante que o usuario receba exatamente o que viu selecionado, mesmo que a
             // tela tenha mudado enquanto ele mirava.
-            _lastRegion = chosen.Region;
+            RememberRegion(chosen.Region);
             _sound.Play();
             CapturedImage cropped = chosen.Frozen.Crop(chosen.Region);
 
@@ -314,7 +335,7 @@ public sealed class CaptureCoordinator
     {
         if (_lastRegion.IsEmpty)
         {
-            _log.Information("Ainda não há região para repetir nesta sessão.");
+            _log.Information("Ainda não há região para repetir.");
             return null;
         }
 
