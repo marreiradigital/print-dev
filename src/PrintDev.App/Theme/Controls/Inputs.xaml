@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:ui="clr-namespace:PrintDev.Controls">
+                    xmlns:ui="clr-namespace:PrintDev.Controls"
+                    xmlns:motion="clr-namespace:PrintDev.Theme">
 
     <!--
         Interruptor, campo de texto e controle deslizante.
@@ -67,7 +68,7 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="ThumbShift"
                                                          Storyboard.TargetProperty="X"
-                                                         To="18" Duration="0:0:0.18">
+                                                         To="18" Duration="{x:Static motion:Motion.Travel}">
                                             <DoubleAnimation.EasingFunction>
                                                 <BackEase EasingMode="EaseOut" Amplitude="0.22" />
                                             </DoubleAnimation.EasingFunction>
@@ -86,7 +87,7 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="ThumbShift"
                                                          Storyboard.TargetProperty="X"
-                                                         To="0" Duration="0:0:0.18">
+                                                         To="0" Duration="{x:Static motion:Motion.Travel}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>

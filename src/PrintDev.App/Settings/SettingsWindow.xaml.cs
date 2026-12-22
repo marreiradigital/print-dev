@@ -254,14 +254,14 @@ public partial class SettingsWindow : Window
 
         if (candidates.Count == 0)
         {
-            CleanupPreviewText.Foreground = (System.Windows.Media.Brush)FindResource("Brush.Text.Secondary");
+            CleanupPreviewText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text.Secondary");
             CleanupPreviewText.Text = "Nada seria removido com as regras atuais.";
             return;
         }
 
         double megabytes = candidates.Sum(c => c.SizeBytes) / 1024.0 / 1024.0;
 
-        CleanupPreviewText.Foreground = (System.Windows.Media.Brush)FindResource("Brush.Warning");
+        CleanupPreviewText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Warning");
         CleanupPreviewText.Text = string.Join(
             Environment.NewLine,
             new[] { $"{candidates.Count} arquivo(s), {megabytes:0.0} MB:" }

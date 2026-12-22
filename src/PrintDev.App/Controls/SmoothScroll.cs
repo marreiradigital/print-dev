@@ -73,12 +73,19 @@ public static class SmoothScroll
     {
         var viewer = (ScrollViewer)sender;
 
-        if (e.Handled || viewer.ScrollableHeight <= 0 || !IsMine(viewer, e.OriginalSource as DependencyObject))
+        if (e.Handled || !IsMine(viewer, e.OriginalSource as DependencyObject))
         {
             return;
         }
 
+        // O giro e da pagina mesmo quando ela cabe inteira. Deixado passar, ele chegava a
+        // lista suspensa que estivesse com o foco e trocava o valor dela.
         e.Handled = true;
+
+        if (viewer.ScrollableHeight <= 0)
+        {
+            return;
+        }
 
         int lines = SystemParameters.WheelScrollLines;
         double page = viewer.ViewportHeight;

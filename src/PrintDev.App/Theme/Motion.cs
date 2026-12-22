@@ -9,7 +9,8 @@ namespace PrintDev.Theme;
 /// <para>
 /// Fonte única para as animações iniciadas em código. As de dentro de um
 /// <c>Storyboard</c> num template repetem os números à mão, porque a árvore de tempo de um
-/// template precisa ser congelável e não aceita recurso dinâmico.
+/// template precisa ser congelável e não aceita recurso dinâmico. A exceção é o que anda de
+/// um lugar a outro, que usa <see cref="Travel"/>.
 /// </para>
 /// <para>
 /// A regra é a mesma em toda parte: <b>entrar desacelera, sair é mais rápido que entrar</b>,
@@ -40,6 +41,17 @@ public static class Motion
     /// </para>
     /// </summary>
     public static bool Enabled => SystemParameters.ClientAreaAnimation;
+
+    /// <summary>
+    /// Duração de um deslocamento dentro de um template. Sem movimento permitido é zero, e a
+    /// peça aparece já no lugar.
+    /// <para>
+    /// O template a lê uma vez, ao ser montado: mudar a opção do Windows vale para estas
+    /// peças na próxima vez que o programa abrir. As transições que só mudam a opacidade
+    /// continuam: o que faz mal a quem desliga as animações é o que se desloca.
+    /// </para>
+    /// </summary>
+    public static Duration Travel => Enabled ? TimeSpan.FromMilliseconds(180) : TimeSpan.Zero;
 
     /// <summary>
     /// Leva uma propriedade até um valor. Sem movimento permitido, ela assume o valor na

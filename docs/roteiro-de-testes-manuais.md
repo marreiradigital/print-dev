@@ -148,7 +148,10 @@ pelo próprio Windows.
 - [ ] Percorrer as dez seções: o cartão tem a mesma largura em todas.
 - [ ] **Avançado → Restaurar padrões**: o primeiro clique só pergunta, e a pergunta some em
       cinco segundos. Clique duplo não restaura.
-- [ ] Com **Efeitos de animação** desligados no Windows: a troca de seção é imediata.
+- [ ] Com **Efeitos de animação** desligados no Windows (abrir o programa depois de
+      desligar): a troca de seção é imediata, e o aviso e os interruptores não deslizam.
+- [ ] Escolher um item numa lista suspensa e girar a roda com o mouse em cima dela: o valor
+      não muda, também em **Geral**, que cabe inteira.
 - [ ] Maximizar o painel: **não cobre a barra de tarefas** e não sangra para fora da tela.
 - [ ] Redimensionar pelas bordas e pelos cantos.
 - [ ] Navegar o painel inteiro **só pelo teclado**: o anel de foco aparece sempre, e cada

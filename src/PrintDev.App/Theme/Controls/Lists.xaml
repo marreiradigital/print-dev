@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:ui="clr-namespace:PrintDev.Controls">
+                    xmlns:ui="clr-namespace:PrintDev.Controls"
+                    xmlns:motion="clr-namespace:PrintDev.Theme">
 
     <!--
         Barra de rolagem, lista suspensa e trilho de navegacao.
@@ -317,7 +318,7 @@
                                                          To="1" Duration="0:0:0.09" />
                                         <DoubleAnimation Storyboard.TargetName="MarkerGrow"
                                                          Storyboard.TargetProperty="ScaleY"
-                                                         To="1" Duration="0:0:0.2">
+                                                         To="1" Duration="{x:Static motion:Motion.Travel}">
                                             <DoubleAnimation.EasingFunction>
                                                 <QuinticEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -336,7 +337,7 @@
                                                          To="0" Duration="0:0:0.1" />
                                         <DoubleAnimation Storyboard.TargetName="MarkerGrow"
                                                          Storyboard.TargetProperty="ScaleY"
-                                                         To="0.2" Duration="0:0:0.1" />
+                                                         To="0.2" Duration="{x:Static motion:Motion.Travel}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
