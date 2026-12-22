@@ -85,9 +85,6 @@ public sealed record GeneralSettings
 
     [JsonPropertyName("tema")]
     public ThemeMode Theme { get; init; } = ThemeMode.Sistema;
-
-    [JsonPropertyName("mostrarBoasVindas")]
-    public bool ShowWelcome { get; init; } = true;
 }
 
 /// <summary>Como a captura se comporta.</summary>
@@ -346,9 +343,6 @@ public sealed record AdvancedSettings
     /// <summary>Verbose, Debug, Information, Warning ou Error.</summary>
     [JsonPropertyName("nivelDeLog")]
     public string LogLevel { get; init; } = "Information";
-
-    [JsonPropertyName("diasDeLog")]
-    public int LogRetentionDays { get; init; } = 7;
 
     [JsonPropertyName("aoDetectarConcorrente")]
     public CompetitorPolicy OnCompetitorDetected { get; init; } = CompetitorPolicy.Perguntar;
