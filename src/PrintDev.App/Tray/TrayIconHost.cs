@@ -33,6 +33,7 @@ public sealed class TrayIconHost : IDisposable
     private readonly HotkeyMessageWindow _messageWindow;
     private readonly SettingsWindowHost _settingsWindow;
     private readonly UpdateService _updates;
+    private readonly HotkeyManager _hotkeys;
     private readonly ILogger _log;
     private TaskbarIcon? _icon;
 
@@ -65,6 +66,7 @@ public sealed class TrayIconHost : IDisposable
         HotkeyMessageWindow messageWindow,
         SettingsWindowHost settingsWindow,
         UpdateService updates,
+        HotkeyManager hotkeys,
         ILogger log)
     {
         _paths = paths;
@@ -74,6 +76,7 @@ public sealed class TrayIconHost : IDisposable
         _messageWindow = messageWindow;
         _settingsWindow = settingsWindow;
         _updates = updates;
+        _hotkeys = hotkeys;
         _log = log.ForContext<TrayIconHost>();
 
         _captureItem = ItemFor("Capturar", "Icon.Capture", () => RequestCapture(TimeSpan.Zero));
@@ -157,7 +160,7 @@ public sealed class TrayIconHost : IDisposable
     {
         AppSettings settings = _settings.Current;
 
-        _captureItem.InputGestureText = settings.Hotkeys.Capture;
+        _captureItem.InputGestureText = GestureFor(HotkeyAction.Capture);
         RefreshDelays(settings);
         RefreshRecent(settings);
         RefreshUpdateItem();
@@ -182,12 +185,21 @@ public sealed class TrayIconHost : IDisposable
 
             if (seconds == configured)
             {
-                item.InputGestureText = settings.Hotkeys.DelayedCapture;
+                item.InputGestureText = GestureFor(HotkeyAction.DelayedCapture);
             }
 
             _delayItem.Items.Add(item);
         }
     }
+
+    /// <summary>
+    /// O atalho que dispara a ação agora, ou nada. O das configurações pode estar com outro
+    /// programa, ou já ser de outra ação: mostrá-lo prometeria o que a tecla não faz.
+    /// </summary>
+    private string GestureFor(HotkeyAction action)
+        => _hotkeys.Registrations.TryGetValue(action, out HotkeyRegistration? hotkey) && hotkey.Registered
+            ? hotkey.Text
+            : string.Empty;
 
     private void RefreshRecent(AppSettings settings)
     {
