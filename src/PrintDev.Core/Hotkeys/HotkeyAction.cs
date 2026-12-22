@@ -51,4 +51,13 @@ public enum HotkeyAction
     /// </para>
     /// </summary>
     SendToCloud,
+
+    /// <summary>
+    /// Conta alguns segundos na tela e só então abre o seletor.
+    /// <para>
+    /// É como se captura um menu aberto, uma dica ou qualquer coisa que some quando se
+    /// aperta uma tecla: a contagem dá tempo de abri-la de novo.
+    /// </para>
+    /// </summary>
+    DelayedCapture,
 }

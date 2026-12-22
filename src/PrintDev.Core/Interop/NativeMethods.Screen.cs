@@ -211,6 +211,25 @@ internal static partial class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool SetForegroundWindow(IntPtr window);
 
+    /// <summary>Manda a janela largar o que estiver no meio: menu aberto, arrasto, captura do mouse.</summary>
+    internal const uint WM_CANCELMODE = 0x001F;
+
+    /// <summary>Desiste se a janela não estiver respondendo.</summary>
+    internal const uint SMTO_ABORTIFHUNG = 0x0002;
+
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]
+    internal static extern IntPtr SendMessageTimeout(
+        IntPtr window, uint message, IntPtr wParam, IntPtr lParam, uint flags, uint milliseconds, out IntPtr result);
+
+    internal const uint MOUSEEVENTF_MOVE = 0x0001;
+
+    [DllImport("user32.dll", EntryPoint = "mouse_event")]
+    internal static extern void MouseEvent(uint flags, int dx, int dy, uint data, UIntPtr extraInfo);
+
+    /// <summary>Espera o compositor pôr na tela o que já foi pedido.</summary>
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmFlush();
+
     /// <summary>Cede o direito de primeiro plano a qualquer processo.</summary>
     internal const int ASFW_ANY = -1;
 

@@ -343,6 +343,7 @@ public sealed class HotkeyManager : IDisposable
         HotkeyAction.Ocr => "Reconhecer texto na tela",
         HotkeyAction.UndoLastCapture => "Desfazer a última captura",
         HotkeyAction.SendToCloud => "Enviar a última captura para a nuvem",
+        HotkeyAction.DelayedCapture => "Capturar com atraso",
         _ => action.ToString(),
     };
 
@@ -370,6 +371,7 @@ public sealed class HotkeyManager : IDisposable
         yield return (HotkeyAction.Ocr, settings.Ocr);
         yield return (HotkeyAction.UndoLastCapture, settings.UndoLastCapture);
         yield return (HotkeyAction.SendToCloud, settings.SendToCloud);
+        yield return (HotkeyAction.DelayedCapture, settings.DelayedCapture);
     }
 
     private void OnHotkeyPressed(object? sender, int id)

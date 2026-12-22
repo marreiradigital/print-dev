@@ -217,13 +217,14 @@ Print Dev em primeiro plano ler a área). A espera agora atende as mensagens **e
 (`PeekMessage` com `PM_QS_SENDMESSAGE`) e deixa as postadas na fila. Reproduzido com o
 `ClipboardWriter` real: antes, 3 de 3 capturas perdidas; depois, 3 de 3 publicadas em ~64 ms.
 
-## 11. Janela transparente só no aviso (0.1.7)
+## 11. Janela transparente só no aviso e na contagem (0.1.7)
 
 `AllowsTransparency="True"` continua proibido no seletor, no painel, no editor e na captura fixada:
 em modo *layered* o WPF copia a janela inteira a cada quadro, e isso numa área de 3286×1080 derruba
 o arrasto da seleção. Os cantos arredondados dessas janelas vêm do compositor.
 
-O aviso é a exceção, e o motivo foi filmado quadro a quadro. Opaca, a janela **estourava inteira** na
+O aviso é a exceção (com a contagem da captura com atraso, que tem o tamanho dele e a mesma
+técnica), e o motivo foi filmado quadro a quadro. Opaca, a janela **estourava inteira** na
 tela, um retângulo escuro de 470×134, e só o texto dentro dela podia surgir aos poucos. As
 alternativas, no mesmo teste (21/12/2026):
 

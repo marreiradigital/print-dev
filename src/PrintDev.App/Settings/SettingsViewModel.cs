@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
+using PrintDev.Core.Capture;
 using PrintDev.Core.Clipboard;
 using PrintDev.Core.Cloud;
 using PrintDev.Core.Configuration;
@@ -320,6 +321,13 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         set => Write(s => s with { Capture = s.Capture with { IncludeCursor = value } });
     }
 
+    /// <summary>Quanto a captura com atraso espera, em segundos.</summary>
+    public double CaptureDelaySeconds
+    {
+        get => Math.Round(CaptureDelay.From(Read(s => s.Capture)).TotalSeconds);
+        set => Write(s => s with { Capture = s.Capture with { DelayBeforeCaptureMs = (int)Math.Round(value) * 1000 } });
+    }
+
     public bool ShowToast
     {
         get => Read(s => s.Capture.ShowToast);
@@ -580,6 +588,12 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     {
         get => Read(s => s.Hotkeys.UndoLastCapture);
         set => Write(s => s with { Hotkeys = s.Hotkeys with { UndoLastCapture = value } });
+    }
+
+    public string HotkeyDelayedCapture
+    {
+        get => Read(s => s.Hotkeys.DelayedCapture);
+        set => Write(s => s with { Hotkeys = s.Hotkeys with { DelayedCapture = value } });
     }
 
     public string HotkeySendToCloud

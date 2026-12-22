@@ -77,6 +77,7 @@ e execute. Leva menos de um minuto.
 | `Ctrl+PrtSc` | Captura o monitor sob o cursor |
 | `Shift+PrtSc` | Captura a janela em primeiro plano |
 | `Ctrl+Shift+PrtSc` | Repete o último recorte, na mesma posição |
+| `Ctrl+Alt+PrtSc` | **Captura com atraso**: conta na tela e abre o seletor no fim |
 | `Ctrl+Shift+V` | Cola a última captura como **caminho** |
 | `Ctrl+Alt+V` | Cola a última captura como **imagem** |
 | `Ctrl+Alt+P` | Conta-gotas de cor |
@@ -155,6 +156,16 @@ junto com a coordenada.
 Quanto a tela escurece, as linhas-guia, o selo com as dimensões e o **ponteiro do mouse na
 imagem** são escolhas suas, em **Configurações → Captura**. O ponteiro nunca entra no
 reconhecimento de texto, onde viraria letra, nem no conta-gotas, onde taparia a cor.
+
+### Captura com atraso
+
+Menu aberto, dica, lista suspensa: tudo isso some quando se aperta uma tecla ou se clica fora.
+`Ctrl+Alt+PrtSc` mostra uma contagem na tela e só abre o seletor no fim. Abra o menu enquanto ela corre: a tela é
+congelada com ele lá.
+
+A contagem não toma o foco nem aparece na imagem. A mesma combinação cancela, o X também, e
+`PrtSc` abre o seletor sem esperar o resto. Quanto esperar (3 segundos de fábrica) está em
+**Configurações → Captura**.
 
 ### Por que uma janela por monitor
 
@@ -490,9 +501,9 @@ ainda está segurando, senão o destino receberia `Ctrl+Shift+V` em vez de `Ctrl
 </div>
 
 Abre com um **clique no ícone da bandeja**, pelo menu do botão direito, por
-`PrintDev.exe --configuracoes`, ou simplesmente abrindo o programa de novo. Oito seções:
-Geral, Captura, Salvamento, Área de transferência, Atalhos, Histórico e limpeza, Avançado
-e Sobre.
+`PrintDev.exe --configuracoes`, ou simplesmente abrindo o programa de novo. Dez seções:
+Geral, Captura, Salvamento, Área de transferência, Atalhos, Histórico e limpeza, Nuvem,
+Atualizações, Avançado e Sobre.
 
 **Não há botão OK.** A mudança vale na hora e a gravação em disco é adiada meio segundo —
 arrastar um controle deslizante dispara dezenas de mudanças por segundo e não pode virar
@@ -511,7 +522,7 @@ editor já vale, sem reiniciar nada.
 | Seção | Para quê |
 |---|---|
 | `geral` | Iniciar com o Windows, iniciar elevado, tema |
-| `captura` | Modo padrão do seletor, escurecimento, lupa, cursor, atraso, aviso |
+| `captura` | Modo padrão do seletor, escurecimento, linhas-guia, dimensões, lupa, cursor, atraso, aviso |
 | `salvamento` | Pasta, subpasta por data, formato, qualidade JPEG, modelo de nome |
 | `areaDeTransferencia` | O que copiar, quais programas recebem o caminho e como ele é escrito |
 | `atalhos` | Combinações de teclas globais |

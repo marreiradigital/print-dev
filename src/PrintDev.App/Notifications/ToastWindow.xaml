@@ -22,8 +22,9 @@
         Este aparece no monitor onde a captura aconteceu, e traz o DESFAZER, que e a rede
         de seguranca que falta nos concorrentes.
 
-        AllowsTransparency e TRUE aqui, e so aqui. O motivo da proibicao no resto do
-        produto e o custo por quadro numa janela do tamanho da tela; esta tem 506 x 170 e
+        AllowsTransparency e TRUE aqui e na contagem da captura com atraso, e so nelas. O
+        motivo da proibicao no resto do produto e o custo por quadro numa janela do tamanho
+        da tela; esta tem 506 x 170 e
         vive alguns segundos. Medido animando sem parar: 13% de um nucleo, contra 19% da
         mesma janela opaca. Opaca, ela estourava inteira na tela de uma vez, porque so o
         conteudo podia surgir aos poucos (docs/decisoes-de-arquitetura.md).

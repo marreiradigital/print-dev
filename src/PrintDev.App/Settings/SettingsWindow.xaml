@@ -270,6 +270,20 @@
                             </ui:Stack>
                         </ui:Card>
 
+                        <ui:Card Title="Captura com atraso">
+                            <!-- Os limites sao os de Core/Capture/CaptureDelay.cs. -->
+                            <ui:SettingRow Label="Quanto esperar"
+                                           Description="Conta na tela e abre o seletor no fim. Dá tempo de abrir um menu ou uma dica, que somem quando se aperta uma tecla. Fica na bandeja e em um atalho próprio.">
+                                <ui:Stack Orientation="Horizontal" Spacing="12">
+                                    <Slider Style="{StaticResource Input.Slider}" Width="160"
+                                            Minimum="1" Maximum="30" Value="{Binding CaptureDelaySeconds}" />
+                                    <TextBlock Style="{StaticResource Type.Mono}" VerticalAlignment="Center"
+                                               Width="42" TextAlignment="Right"
+                                               Text="{Binding CaptureDelaySeconds, StringFormat='{}{0:0}s'}" />
+                                </ui:Stack>
+                            </ui:SettingRow>
+                        </ui:Card>
+
                         <ui:Card Title="Depois da captura">
                             <ui:Stack Spacing="0">
                                 <ui:SettingRow Label="Mostrar o aviso"
@@ -485,6 +499,12 @@
                                 <ui:SettingRow Label="Abrir o seletor">
                                     <ui:HotkeyBox Style="{StaticResource Input.Mono}" Width="240"
                                                 Text="{Binding HotkeyCapture, UpdateSourceTrigger=Explicit}" />
+                                </ui:SettingRow>
+                                <Border Style="{StaticResource Row.Divider}" />
+                                <ui:SettingRow Label="Capturar com atraso"
+                                               Description="Conta na tela e abre o seletor no fim. A mesma combinação cancela.">
+                                    <ui:HotkeyBox Style="{StaticResource Input.Mono}" Width="240"
+                                                Text="{Binding HotkeyDelayedCapture, UpdateSourceTrigger=Explicit}" />
                                 </ui:SettingRow>
                                 <Border Style="{StaticResource Row.Divider}" />
                                 <ui:SettingRow Label="Capturar o monitor atual">

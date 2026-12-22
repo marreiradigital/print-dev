@@ -1,4 +1,6 @@
-﻿using PrintDev.Core.Hotkeys;
+﻿using System.Reflection;
+using PrintDev.Core.Configuration;
+using PrintDev.Core.Hotkeys;
 
 namespace PrintDev.Tests.Hotkeys;
 
@@ -201,19 +203,24 @@ public class HotkeyParserTests
     [Fact]
     public void Os_atalhos_padrao_do_programa_continuam_validos()
     {
-        // A regra nova nao pode recusar o que o proprio programa entrega de fabrica.
-        var padrao = new PrintDev.Core.Configuration.HotkeySettings();
+        // A regra nova nao pode recusar o que o proprio programa entrega de fabrica, nem dar
+        // a mesma combinacao a duas acoes.
+        var padrao = new HotkeySettings();
+        var vistos = new Dictionary<HotkeyDefinition, string>();
 
-        foreach (string texto in new[]
+        // Por reflexao: uma lista escrita a mao deixa de fora, sem avisar, o proximo atalho.
+        foreach (PropertyInfo atalho in HotkeySettingsProperties.All)
         {
-            padrao.Capture, padrao.FullScreen, padrao.ActiveWindow, padrao.RepeatLastRegion,
-            padrao.PasteAsPath, padrao.PasteAsImage, padrao.ColorPicker, padrao.Ocr,
-            padrao.UndoLastCapture, padrao.SendToCloud,
-        })
-        {
-            Assert.True(HotkeyParser.TryParse(texto, out _, out string? erro), $"{texto}: {erro}");
+            string texto = (string)atalho.GetValue(padrao)!;
+
+            Assert.True(HotkeyParser.TryParse(texto, out HotkeyDefinition hotkey, out string? erro), $"{texto}: {erro}");
+            Assert.True(vistos.TryAdd(hotkey, atalho.Name), $"{atalho.Name} e {vistos.GetValueOrDefault(hotkey)} usam {texto}");
         }
     }
+
+    [Fact]
+    public void Toda_acao_tem_um_atalho_nas_configuracoes()
+        => Assert.Equal(Enum.GetValues<HotkeyAction>().Length, HotkeySettingsProperties.All.Count);
 
     [Fact]
     public void Combinacao_reservada_com_modificador_continua_recusada_pelo_motivo_dela()

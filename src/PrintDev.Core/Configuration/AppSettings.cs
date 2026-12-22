@@ -114,9 +114,14 @@ public sealed record CaptureSettings
     [JsonPropertyName("incluirCursor")]
     public bool IncludeCursor { get; init; }
 
+    /// <summary>
+    /// Quanto a captura com atraso espera. Não vale para o PrtSc comum, que é sempre na
+    /// hora. Ler por <see cref="Capture.CaptureDelay.From"/>, que trata o zero.
+    /// </summary>
     [JsonPropertyName("atrasoAntesDeCapturarMs")]
-    public int DelayBeforeCaptureMs { get; init; }
+    public int DelayBeforeCaptureMs { get; init; } = 3000;
 
+    /// <summary>Um som curto de obturador quando a imagem é capturada.</summary>
     [JsonPropertyName("somDeCaptura")]
     public bool PlaySound { get; init; }
 
@@ -251,6 +256,13 @@ public sealed record HotkeySettings
     /// <summary>Envia a captura mais recente para a nuvem e copia o link.</summary>
     [JsonPropertyName("enviarParaNuvem")]
     public string SendToCloud { get; init; } = "Ctrl+Alt+U";
+
+    /// <summary>
+    /// Conta na tela e só então captura. Não é Alt+PrtSc, que seria mais curto: aquele é do
+    /// Windows, e copia a janela ativa em qualquer computador.
+    /// </summary>
+    [JsonPropertyName("capturarComAtraso")]
+    public string DelayedCapture { get; init; } = "Ctrl+Alt+PrtSc";
 }
 
 /// <summary>Ferramentas de anotação.</summary>

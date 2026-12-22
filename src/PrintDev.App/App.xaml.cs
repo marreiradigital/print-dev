@@ -301,7 +301,7 @@ public partial class App : Application
 
         // Atalho trocado no arquivo de configuracoes vale na hora, sem reiniciar. Mas so
         // quando os atalhos (ou o que decide se o vigia age) mudaram: o aviso dispara para
-        // qualquer configuracao, e soltar e registrar de novo os dez atalhos globais a cada
+        // qualquer configuracao, e soltar e registrar de novo todos os atalhos globais a cada
         // tecla digitada em outro campo abre uma janela em que o PrtSc nao responde, e
         // reinicia o vigia a toa.
         HotkeySettings appliedHotkeys = settings.Current.Hotkeys;

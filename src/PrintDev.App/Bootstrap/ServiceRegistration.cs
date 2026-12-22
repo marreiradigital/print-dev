@@ -60,6 +60,7 @@ public static class ServiceRegistration
         services.AddSingleton<WindowsOcrService>();
         services.AddSingleton<CleanupService>();
         services.AddSingleton<CapturePipeline>();
+        services.AddSingleton<CaptureCountdown>();
         services.AddSingleton<CaptureCoordinator>();
         services.AddSingleton<TrayIconHost>();
 

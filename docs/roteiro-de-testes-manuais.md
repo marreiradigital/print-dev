@@ -114,6 +114,10 @@ pelo próprio Windows.
       na janela ativa, na posição certa também no segundo monitor. Em `Ctrl+Alt+T` ele não
       aparece no texto reconhecido.
 - [ ] A barra de modos some enquanto se arrasta e volta ao soltar com `Shift`.
+- [ ] `Ctrl+Alt+PrtSc` e, durante a contagem, abrir um menu em outro programa: o menu sai na
+      imagem, a contagem não, e `Esc` fecha o seletor.
+- [ ] Durante a contagem: a mesma combinação cancela, o X também, e `PrtSc` abre o seletor na
+      hora. Continuar digitando em outro programa: nenhuma tecla se perde.
 - [ ] Com outro capturador rodando (Lightshot, ShareX, Greenshot): o log **nomeia** o
       programa em vez de dizer só que falhou.
 - [ ] Fechar o concorrente sem reiniciar o Print Dev: em até 30 segundos o atalho é
@@ -129,7 +133,7 @@ pelo próprio Windows.
 
 - [ ] Menu da bandeja segue o tema escuro.
 - [ ] Trocar o tema do Windows com o painel aberto e `tema: sistema`: o painel acompanha.
-- [ ] Tema claro: percorrer as oito seções procurando texto sem contraste.
+- [ ] Tema claro: percorrer as dez seções procurando texto sem contraste.
 - [ ] Maximizar o painel: **não cobre a barra de tarefas** e não sangra para fora da tela.
 - [ ] Redimensionar pelas bordas e pelos cantos.
 - [ ] Navegar o painel inteiro **só pelo teclado**: o anel de foco aparece sempre.

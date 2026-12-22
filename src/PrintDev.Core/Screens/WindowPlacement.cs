@@ -96,9 +96,51 @@ public static class WindowPlacement
     /// aceita logo após o processo ter recebido um atalho global — que é exatamente a
     /// situação em que o seletor abre.
     /// </para>
+    /// <para>
+    /// Na captura com atraso não é: o último atalho foi há segundos, a pessoa mexeu em outro
+    /// programa desde então e há um menu aberto lá, com o qual o Windows recusa <b>sempre</b>.
+    /// Sem o foco, o <c>Esc</c> não cancelava o seletor. Nessa hora a tela já foi
+    /// congelada, então o menu pode ser fechado; e um movimento de mouse de zero pixels
+    /// devolve a este processo o direito que o atalho dava.
+    /// </para>
     /// </summary>
     public static bool BringToFront(IntPtr window)
-        => window != IntPtr.Zero && NativeMethods.SetForegroundWindow(window);
+    {
+        if (window == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        if (NativeMethods.SetForegroundWindow(window) && NativeMethods.GetForegroundWindow() == window)
+        {
+            return true;
+        }
+
+        IntPtr front = NativeMethods.GetForegroundWindow();
+
+        if (front != IntPtr.Zero)
+        {
+            NativeMethods.SendMessageTimeout(
+                front, NativeMethods.WM_CANCELMODE, IntPtr.Zero, IntPtr.Zero, NativeMethods.SMTO_ABORTIFHUNG, 100, out _);
+        }
+
+        NativeMethods.MouseEvent(NativeMethods.MOUSEEVENTF_MOVE, 0, 0, 0, UIntPtr.Zero);
+        return NativeMethods.SetForegroundWindow(window) && NativeMethods.GetForegroundWindow() == window;
+    }
+
+    /// <summary>
+    /// Espera o que acabou de ser escondido sair mesmo da tela.
+    /// <para>
+    /// Esconder uma janela só avisa o compositor; ela continua visível até o próximo quadro.
+    /// Capturar logo em seguida fotografa a janela que acabou de sumir. São dois quadros
+    /// porque o primeiro pode já estar a caminho quando a janela foi escondida.
+    /// </para>
+    /// </summary>
+    public static void WaitForCompositor()
+    {
+        _ = NativeMethods.DwmFlush();
+        _ = NativeMethods.DwmFlush();
+    }
 
     /// <summary>
     /// Trava o tamanho e a posição de uma janela maximizada na área de trabalho do

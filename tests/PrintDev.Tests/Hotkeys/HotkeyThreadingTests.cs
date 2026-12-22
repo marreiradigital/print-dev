@@ -46,22 +46,7 @@ public sealed class HotkeyThreadingTests : IDisposable
         _ui = dispatcher!;
     }
 
-    /// <summary>Nenhum atalho: ninguém registra nada de verdade.</summary>
-    private static HotkeySettings Blank() => new()
-    {
-        Capture = string.Empty,
-        FullScreen = string.Empty,
-        ActiveWindow = string.Empty,
-        RepeatLastRegion = string.Empty,
-        PasteAsPath = string.Empty,
-        PasteAsImage = string.Empty,
-        ColorPicker = string.Empty,
-        Ocr = string.Empty,
-        UndoLastCapture = string.Empty,
-        SendToCloud = string.Empty,
-    };
-
-    private static HotkeySettings OnlyTestKey() => Blank() with { Capture = TestCombo };
+    private static HotkeySettings OnlyTestKey() => HotkeySettingsProperties.Blank() with { Capture = TestCombo };
 
     private T OnUi<T>(Func<T> work) => _ui.Invoke(work);
 
@@ -154,6 +139,31 @@ public sealed class HotkeyThreadingTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Toda_acao_passa_pelo_registro()
+    {
+        // O gerenciador escreve a lista a mao. Uma acao nova fora dela tem tela, tem
+        // configuracao, e a tecla nao faz nada.
+        HotkeyMessageWindow window = OnUi(() => new HotkeyMessageWindow());
+        HotkeyManager manager = OnUi(() => new HotkeyManager(window, Serilog.Core.Logger.None));
+
+        try
+        {
+            manager.Apply(HotkeySettingsProperties.Blank());
+
+            Assert.Equal(Enum.GetValues<HotkeyAction>().Order(), manager.Registrations.Keys.Order());
+        }
+        finally
+        {
+            OnUi(() =>
+            {
+                manager.Dispose();
+                window.Dispose();
+                return 0;
+            });
+        }
+    }
+
     // ==================== O que aparece como falha ====================
 
     [Fact]
@@ -166,7 +176,7 @@ public sealed class HotkeyThreadingTests : IDisposable
 
         try
         {
-            manager.Apply(Blank() with { Capture = "Ctrl+Banana", FullScreen = "Enter" });
+            manager.Apply(HotkeySettingsProperties.Blank() with { Capture = "Ctrl+Banana", FullScreen = "Enter" });
 
             Assert.Equal(2, manager.Failures.Count);
             Assert.Contains(manager.Failures, f => f.Action == HotkeyAction.Capture && f.Error!.Contains("Banana"));
@@ -200,7 +210,7 @@ public sealed class HotkeyThreadingTests : IDisposable
 
         try
         {
-            manager.Apply(Blank() with { Capture = TestCombo, FullScreen = TestCombo });
+            manager.Apply(HotkeySettingsProperties.Blank() with { Capture = TestCombo, FullScreen = TestCombo });
 
             Assert.True(manager.Registrations[HotkeyAction.Capture].Registered);
 

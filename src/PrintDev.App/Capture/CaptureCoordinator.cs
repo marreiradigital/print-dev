@@ -36,6 +36,7 @@ public sealed class CaptureCoordinator
     private readonly HotkeyMessageWindow _messageWindow;
     private readonly ISettingsService _settings;
     private readonly CaptureUndoService _undo;
+    private readonly CaptureCountdown _countdown;
     private readonly ILogger _log;
 
     private LastCapture? _last;
@@ -62,6 +63,7 @@ public sealed class CaptureCoordinator
         HotkeyMessageWindow messageWindow,
         ISettingsService settings,
         CaptureUndoService undo,
+        CaptureCountdown countdown,
         ILogger log)
     {
         _pipeline = pipeline;
@@ -73,6 +75,7 @@ public sealed class CaptureCoordinator
         _messageWindow = messageWindow;
         _settings = settings;
         _undo = undo;
+        _countdown = countdown;
         _log = log.ForContext<CaptureCoordinator>();
 
         // Desfeita de onde for - aviso, atalho ou bandeja -, a captura deixa de ser a
@@ -119,6 +122,24 @@ public sealed class CaptureCoordinator
             return null;
         }
 
+        if (action == HotkeyAction.DelayedCapture)
+        {
+            // A mesma combinacao que comecou a contagem desiste dela.
+            if (_countdown.IsRunning)
+            {
+                _countdown.Cancel();
+            }
+            else
+            {
+                CaptureAfter(CaptureDelay.From(_settings.Current.Capture));
+            }
+
+            return null;
+        }
+
+        // Outro atalho de captura no meio da contagem quer dizer "agora".
+        _countdown.Clear();
+
         // A janela em primeiro plano precisa ser lida ANTES de qualquer coisa nossa
         // aparecer na tela, senao o nome que vai para o arquivo e o do proprio Print Dev.
         ActiveWindowInfo active = ActiveWindowInfo.Current();
@@ -140,6 +161,28 @@ public sealed class CaptureCoordinator
             HotkeyAction.Ocr => StartOcr(),
             _ => NotYet(action),
         };
+    }
+
+    /// <summary>
+    /// Conta na tela e abre o seletor no fim.
+    /// <para>
+    /// É como se captura um menu aberto ou uma dica: o que some quando se aperta uma tecla.
+    /// A contagem dá tempo de abri-lo de novo, e a tela é congelada com ele lá.
+    /// </para>
+    /// </summary>
+    /// <param name="delay">Quanto esperar. Zero abre o seletor na hora.</param>
+    public void CaptureAfter(TimeSpan delay)
+    {
+        if (delay <= TimeSpan.Zero)
+        {
+            Execute(HotkeyAction.Capture);
+            return;
+        }
+
+        if (!_overlay.IsOpen)
+        {
+            _countdown.Start(delay, () => Execute(HotkeyAction.Capture));
+        }
     }
 
     /// <summary>
