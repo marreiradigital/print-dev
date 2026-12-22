@@ -89,10 +89,19 @@ public partial class PinnedWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        WindowPlacement.RoundCorners(new WindowInteropHelper(this).Handle, small: true);
+
+        IntPtr handle = new WindowInteropHelper(this).Handle;
+        WindowPlacement.RoundCorners(handle, small: true);
 
         _dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
         ApplyScale();
+
+        // Medir outra vez. A janela nasce com barra de titulo, e so depois o WPF a retira;
+        // a primeira medida acontece antes disso, com a largura minima que cabe os botoes
+        // dela. Um recorte de menos de 136 pixels abria com faixas dos lados.
+        InvalidateMeasure();
+        UpdateLayout();
+
         MoveToOrigin();
     }
 
