@@ -77,6 +77,24 @@ public sealed partial class ThemeResourcesTests
         => Assert.DoesNotContain(ThemeFiles(), file => File.ReadAllText(file).Contains("RecognizesAccessKey=\"True\"", StringComparison.Ordinal));
 
     /// <summary>
+    /// O anel mostra onde o teclado está. Ligado a <c>IsKeyboardFocused</c> ele acende também
+    /// com o clique do mouse e fica aceso: o nome engana, a propriedade só diz quem recebe as
+    /// teclas. Quem sabe a diferença é <c>Chrome.FocusedByKeyboard</c>.
+    /// </summary>
+    [Fact]
+    public void Anel_de_foco_so_acende_pelo_teclado()
+    {
+        List<string> wrong =
+        [
+            .. from file in Sources().Concat(ThemeFiles())
+               where RingOnAnyFocus().IsMatch(File.ReadAllText(file))
+               select Path.GetFileName(file),
+        ];
+
+        Assert.Empty(wrong);
+    }
+
+    /// <summary>
     /// Token declarado e não usado é pior que número solto: finge uma regra que o código
     /// não segue.
     /// </summary>
@@ -136,6 +154,9 @@ public sealed partial class ThemeResourcesTests
 
     [GeneratedRegex(@"\{StaticResource ([^}\s]+)\}")]
     private static partial Regex StaticReference();
+
+    [GeneratedRegex(@"Property=""Is(?:Keyboard)?Focus(?:ed|Within)"" Value=""True"">\s*<Setter TargetName=""Ring""")]
+    private static partial Regex RingOnAnyFocus();
 
     // No codigo as chaves aparecem como texto, e todas seguem o formato Grupo.Nome.
     [GeneratedRegex("\"((?:Brush|Color|Type|Font|Icon|Button|Input|Toggle|Scroll|Shadow|Nav|Pad|Gap|Size|Radius|Row|Preview)\\.[A-Za-z0-9.]+)\"")]

@@ -87,7 +87,7 @@
                                 <Setter TargetName="Hatch" Property="Opacity" Value="1" />
                                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
                             </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Trigger Property="ui:Chrome.FocusedByKeyboard" Value="True">
                                 <Setter TargetName="Ring" Property="Opacity" Value="1" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -121,7 +121,7 @@
                                 <Setter TargetName="Ring" Property="Opacity" Value="1" />
                                 <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.Text.Primary}" />
                             </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Trigger Property="ui:Chrome.FocusedByKeyboard" Value="True">
                                 <Setter TargetName="Ring" Property="Opacity" Value="1" />
                                 <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.Accent}" />
                             </Trigger>

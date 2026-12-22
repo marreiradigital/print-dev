@@ -119,9 +119,8 @@
                             </Setter>
                         </Trigger>
 
-                        <!-- IsKeyboardFocused, e nao IsFocused: e o :focus-visible do WPF.
-                             Clique de mouse nao acende o anel; Tab acende. -->
-                        <Trigger Property="IsKeyboardFocused" Value="True">
+                        <!-- O :focus-visible do programa: Tab acende o anel, clique nao. -->
+                        <Trigger Property="ui:Chrome.FocusedByKeyboard" Value="True">
                             <Setter TargetName="Ring" Property="Opacity" Value="1" />
                         </Trigger>
 
@@ -287,7 +286,7 @@
                             <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
                         </Trigger>
 
-                        <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Trigger Property="ui:Chrome.FocusedByKeyboard" Value="True">
                             <Setter TargetName="Ring" Property="Opacity" Value="1" />
                         </Trigger>
 

@@ -146,7 +146,10 @@ pelo próprio Windows.
 - [ ] Com **Efeitos de animação** desligados no Windows: a troca de seção é imediata.
 - [ ] Maximizar o painel: **não cobre a barra de tarefas** e não sangra para fora da tela.
 - [ ] Redimensionar pelas bordas e pelos cantos.
-- [ ] Navegar o painel inteiro **só pelo teclado**: o anel de foco aparece sempre.
+- [ ] Navegar o painel inteiro **só pelo teclado**: o anel de foco aparece sempre, e cada
+      `Tab` para num controle.
+- [ ] Clicar com o mouse em botão, interruptor, lista e controle deslizante: o anel **não**
+      aparece.
 - [ ] Nada colado: `rg 'Margin="[0-9]' src/PrintDev.App/Settings src/PrintDev.App/Overlay`
       volta vazio.
 

@@ -5,6 +5,7 @@
     <!-- Cartao: agrupa configuracoes relacionadas. Maximo de cinco linhas por cartao;
          passando disso, quebra em dois com titulo proprio. -->
     <Style TargetType="ui:Card">
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ui:Card">
@@ -56,6 +57,9 @@
         A descricao tem largura maxima para nunca correr por baixo do controle.
     -->
     <Style TargetType="ui:SettingRow">
+        <!-- A linha nao recebe foco, so o controle dentro dela: recebendo, o Tab parava uma
+             vez a mais em cada uma, sem nada na tela que mostrasse onde ele estava. -->
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ui:SettingRow">

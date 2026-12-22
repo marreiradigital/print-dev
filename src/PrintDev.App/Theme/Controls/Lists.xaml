@@ -239,7 +239,7 @@
                     </Grid>
 
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                        <Trigger Property="ui:Chrome.FocusedByKeyboard" Value="True">
                             <Setter TargetName="Ring" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
@@ -343,7 +343,7 @@
                             <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Trigger Property="ui:Chrome.FocusedByKeyboard" Value="True">
                             <Setter TargetName="Root" Property="Background"
                                     Value="{DynamicResource Brush.Surface.Hover}" />
                         </Trigger>
