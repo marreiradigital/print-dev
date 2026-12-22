@@ -1,4 +1,4 @@
-using PrintDev.Core.Updates;
+﻿using PrintDev.Core.Updates;
 
 namespace PrintDev.Tests.Updates;
 

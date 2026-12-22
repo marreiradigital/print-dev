@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.Json;
 using PrintDev.Core.Configuration;
 using PrintDev.Core.Infrastructure;
