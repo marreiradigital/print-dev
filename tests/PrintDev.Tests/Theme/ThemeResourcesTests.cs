@@ -76,6 +76,26 @@ public sealed partial class ThemeResourcesTests
     public void Nenhum_modelo_come_o_sublinhado_dos_nomes()
         => Assert.DoesNotContain(ThemeFiles(), file => File.ReadAllText(file).Contains("RecognizesAccessKey=\"True\"", StringComparison.Ordinal));
 
+    /// <summary>
+    /// Token declarado e não usado é pior que número solto: finge uma regra que o código
+    /// não segue.
+    /// </summary>
+    [Fact]
+    public void Nenhum_token_sobra_sem_uso()
+    {
+        HashSet<string> used = [.. Sources().Concat(ThemeFiles()).SelectMany(References)];
+
+        List<string> dead =
+        [
+            .. from file in ThemeFiles()
+               from key in Keys(file)
+               where !used.Contains(key)
+               select $"{Path.GetFileName(file)}: {key}",
+        ];
+
+        Assert.True(dead.Count == 0, "Sem uso: " + string.Join(", ", dead));
+    }
+
     private static IEnumerable<string> ThemeFiles()
         => Directory.EnumerateFiles(Path.Combine(App, "Theme"), "*.xaml", SearchOption.AllDirectories);
 

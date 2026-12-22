@@ -33,7 +33,6 @@
     <sys:Double x:Key="Gap.ToolbarItems">6</sys:Double>
 
     <!-- ==== PADDINGS ==== -->
-    <Thickness x:Key="Pad.CardTight">16</Thickness>
     <Thickness x:Key="Pad.Row">20,14,20,14</Thickness>
     <Thickness x:Key="Pad.Button">16,0,16,0</Thickness>
     <Thickness x:Key="Pad.ButtonSmall">12,0,12,0</Thickness>

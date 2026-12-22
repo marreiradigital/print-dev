@@ -25,7 +25,6 @@
     <Color x:Key="Color.Surface.Elevated">#FF1A1F2B</Color>
     <!-- Camadas de estado: no escuro, clareiam. -->
     <Color x:Key="Color.Surface.Hover">#14FFFFFF</Color>
-    <Color x:Key="Color.Surface.Press">#22FFFFFF</Color>
     <!-- Brilho de 1px no topo do card: e o que da volume sem precisar de sombra. -->
     <Color x:Key="Color.Surface.Highlight">#0AFFFFFF</Color>
 
@@ -87,7 +86,6 @@
     <SolidColorBrush x:Key="Brush.Surface.Card" Color="{StaticResource Color.Surface.Card}" />
     <SolidColorBrush x:Key="Brush.Surface.Elevated" Color="{StaticResource Color.Surface.Elevated}" />
     <SolidColorBrush x:Key="Brush.Surface.Hover" Color="{StaticResource Color.Surface.Hover}" />
-    <SolidColorBrush x:Key="Brush.Surface.Press" Color="{StaticResource Color.Surface.Press}" />
     <SolidColorBrush x:Key="Brush.Surface.Highlight" Color="{StaticResource Color.Surface.Highlight}" />
 
     <SolidColorBrush x:Key="Brush.Border.Subtle" Color="{StaticResource Color.Border.Subtle}" />

@@ -51,7 +51,7 @@
                         <Border x:Name="ThumbnailFrame"
                                 Width="84" Height="60"
                                 VerticalAlignment="Top"
-                                CornerRadius="4"
+                                CornerRadius="{DynamicResource Radius.XS}"
                                 BorderThickness="1"
                                 BorderBrush="{DynamicResource Brush.Border.Strong}"
                                 Background="{DynamicResource Brush.Surface.Sunken}"
@@ -61,7 +61,7 @@
                                 <!-- ClipToBounds nao acompanha canto arredondado: sem este
                                      recorte a imagem vaza nos quatro cantos. -->
                                 <Grid.Clip>
-                                    <RectangleGeometry Rect="0,0,82,58" RadiusX="3" RadiusY="3" />
+                                    <RectangleGeometry Rect="0,0,82,58" RadiusX="2" RadiusY="2" />
                                 </Grid.Clip>
 
                                 <Image x:Name="Thumbnail" Stretch="UniformToFill"
