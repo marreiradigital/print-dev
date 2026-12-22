@@ -4,7 +4,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:ui="clr-namespace:PrintDev.Controls"
         Title="Print Dev — Anotar"
-        Width="1020" Height="720" MinWidth="640" MinHeight="480"
+        Width="1020" Height="720" MinWidth="760" MinHeight="480"
         WindowStyle="None"
         ResizeMode="CanResize"
         AllowsTransparency="False"
@@ -22,44 +22,14 @@
 
     <Window.Resources>
         <!--
-            Botao de ferramenta. Compacto e sem rotulo: sao oito ferramentas, e rotulo em
+            Botao de ferramenta. Compacto e sem rotulo: sao nove ferramentas, e rotulo em
             todas viraria uma parede de texto. A dica de tela traz o nome e o atalho.
         -->
-        <Style x:Key="ToolButton" TargetType="RadioButton">
+        <Style x:Key="ToolButton" TargetType="RadioButton" BasedOn="{StaticResource Button.Choice}">
             <Setter Property="Width" Value="36" />
             <Setter Property="Height" Value="34" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="SnapsToDevicePixels" Value="True" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Root" CornerRadius="8" Background="Transparent">
-                            <Path x:Name="Glyph" Width="18" Height="18" Stretch="Uniform"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                  Stroke="{DynamicResource Brush.Text.Secondary}"
-                                  StrokeThickness="1.6"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  StrokeLineJoin="Round" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background"
-                                        Value="{DynamicResource Brush.Surface.Hover}" />
-                                <Setter TargetName="Glyph" Property="Stroke"
-                                        Value="{DynamicResource Brush.Text.Primary}" />
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Root" Property="Background"
-                                        Value="{DynamicResource Brush.Accent.Subtle}" />
-                                <Setter TargetName="Glyph" Property="Stroke"
-                                        Value="{DynamicResource Brush.Accent.Text}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="ui:Chrome.IconSize" Value="18" />
         </Style>
 
         <!--
@@ -71,15 +41,26 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Root" CornerRadius="8" Background="Transparent"
-                                BorderThickness="1" BorderBrush="Transparent">
-                            <Grid>
-                                <Rectangle x:Name="Hatch" Opacity="0">
-                                    <Rectangle.Fill>
-                                        <DrawingBrush TileMode="Tile" Viewport="0,0,6,6"
-                                                      ViewportUnits="Absolute">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Ring" Margin="-2" CornerRadius="8" Opacity="0"
+                                    BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}" />
+                            <Border x:Name="State" CornerRadius="{DynamicResource Radius.SM}" Opacity="0"
+                                    Background="{DynamicResource Brush.Surface.Hover}" />
+
+                            <!-- A cor vem do tema e a mascara faz as listras: listra branca
+                                 fixa sumia na barra clara. -->
+                            <Border x:Name="Hatch" CornerRadius="{DynamicResource Radius.SM}" Opacity="0"
+                                    BorderThickness="1" BorderBrush="{DynamicResource Brush.Border.Strong}">
+                                <Border Background="{DynamicResource Brush.Text.Primary}" Opacity="0.22" CornerRadius="5">
+                                    <Border.OpacityMask>
+                                        <!-- O Viewbox e o que deixa o vao entre as listras: sem
+                                             ele o ladrilho e a propria listra, esticada, e a
+                                             hachura vira um cinza liso. -->
+                                        <DrawingBrush TileMode="Tile"
+                                                      Viewport="0,0,6,6" ViewportUnits="Absolute"
+                                                      Viewbox="0,0,6,6" ViewboxUnits="Absolute">
                                             <DrawingBrush.Drawing>
-                                                <GeometryDrawing Brush="#24FFFFFF">
+                                                <GeometryDrawing Brush="Black">
                                                     <GeometryDrawing.Geometry>
                                                         <RectangleGeometry Rect="0,0,3,6" />
                                                     </GeometryDrawing.Geometry>
@@ -89,30 +70,25 @@
                                                 <RotateTransform Angle="45" />
                                             </DrawingBrush.Transform>
                                         </DrawingBrush>
-                                    </Rectangle.Fill>
-                                </Rectangle>
-                                <Path x:Name="Glyph" Width="18" Height="18" Stretch="Uniform"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                                      Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                      Stroke="{DynamicResource Brush.Text.Secondary}"
-                                      StrokeThickness="1.6"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round" />
-                            </Grid>
-                        </Border>
+                                    </Border.OpacityMask>
+                                </Border>
+                            </Border>
+
+                            <ui:Icon Data="{TemplateBinding ui:Chrome.Icon}"
+                                     Size="{TemplateBinding ui:Chrome.IconSize}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background"
-                                        Value="{DynamicResource Brush.Surface.Hover}" />
-                                <Setter TargetName="Glyph" Property="Stroke"
-                                        Value="{DynamicResource Brush.Text.Primary}" />
+                                <Setter TargetName="State" Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Hatch" Property="Opacity" Value="1" />
-                                <Setter TargetName="Root" Property="BorderBrush"
-                                        Value="{DynamicResource Brush.Border.Strong}" />
-                                <Setter TargetName="Glyph" Property="Stroke"
-                                        Value="{DynamicResource Brush.Text.Primary}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="1" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -120,27 +96,63 @@
             </Setter>
         </Style>
 
+        <!-- Cor do traco. O contorno fino e o que faz o branco existir na barra clara. -->
         <Style x:Key="SwatchButton" TargetType="RadioButton">
-            <Setter Property="Width" Value="22" />
-            <Setter Property="Height" Value="22" />
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="28" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="GroupName" Value="cor" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Grid>
-                            <Ellipse x:Name="Ring" Stroke="{TemplateBinding Background}"
-                                     StrokeThickness="2" Opacity="0" Margin="-3" />
-                            <Ellipse Fill="{TemplateBinding Background}" Margin="2" />
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="Ring" Width="24" Height="24" StrokeThickness="2" Opacity="0"
+                                     Stroke="{DynamicResource Brush.Text.Secondary}" />
+                            <Ellipse Width="16" Height="16" StrokeThickness="1"
+                                     Fill="{TemplateBinding Background}"
+                                     Stroke="{DynamicResource Brush.Border.Strong}" />
                         </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="0.4" />
+                            </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.Text.Primary}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.Accent}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- Espessura: o proprio traco, na grossura em que ele sai. -->
+        <Style x:Key="StrokeButton" TargetType="RadioButton" BasedOn="{StaticResource Button.Choice}">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="GroupName" Value="espessura" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <Border Width="16" Height="{Binding}" CornerRadius="1"
+                                Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToolDivider" TargetType="Border">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="4,0,4,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Border.Strong}" />
         </Style>
     </Window.Resources>
 
@@ -157,9 +169,8 @@
                        VerticalAlignment="Center" Text="Anotar" />
             <ui:Stack Orientation="Horizontal" HorizontalAlignment="Right"
                       VerticalAlignment="Center" Margin="0,0,6,0" Spacing="0">
-                <Button x:Name="CloseButton" Width="46" Height="34"
-                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                        Style="{StaticResource Button.Ghost}" Content="✕" ToolTip="Fechar (Esc)" />
+                <Button x:Name="MaximizeButton" Style="{StaticResource Button.Caption}" />
+                <Button x:Name="CloseButton" Style="{StaticResource Button.CaptionClose}" ToolTip="Fechar (Esc)" />
             </ui:Stack>
         </Grid>
 
@@ -169,115 +180,113 @@
             <Grid x:Name="CanvasHost" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
 
-        <!-- Barra de ferramentas -->
+        <!-- Barra de ferramentas: o que desenhar a esquerda, o que fazer com o resultado a direita. -->
         <Border Grid.Row="2" Background="{DynamicResource Brush.Surface.Elevated}"
                 BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Subtle}"
-                Padding="16,10,16,12">
-            <ui:Stack Spacing="10">
+                Padding="16,10,16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-                <ui:Stack Orientation="Horizontal" Spacing="6">
-                    <RadioButton x:Name="ToolArrow" Style="{StaticResource ToolButton}" IsChecked="True"
-                                 ToolTip="Seta (1)"
-                                 Tag="M 3,15 L 15,3 M 9,3 L 15,3 L 15,9" />
-                    <RadioButton x:Name="ToolRectangle" Style="{StaticResource ToolButton}"
-                                 ToolTip="Retângulo (2)"
-                                 Tag="M 2.5,4 L 15.5,4 L 15.5,14 L 2.5,14 Z" />
-                    <RadioButton x:Name="ToolEllipse" Style="{StaticResource ToolButton}"
-                                 ToolTip="Elipse (3)"
-                                 Tag="M 9,3.5 A 6.5,5.5 0 1 1 8.9,3.5 Z" />
-                    <RadioButton x:Name="ToolPen" Style="{StaticResource ToolButton}"
-                                 ToolTip="Caneta (4)"
-                                 Tag="M 3,15 C 5,7 8,13 10,8 C 12,3 14,7 15,5" />
-                    <RadioButton x:Name="ToolHighlight" Style="{StaticResource ToolButton}"
-                                 ToolTip="Marca-texto (5)"
-                                 Tag="M 3,12 L 11,4 L 15,8 L 7,16 L 3,16 Z" />
-                    <RadioButton x:Name="ToolText" Style="{StaticResource ToolButton}"
-                                 ToolTip="Texto (6)"
-                                 Tag="M 4,4 L 14,4 M 9,4 L 9,15" />
-                    <RadioButton x:Name="ToolStep" Style="{StaticResource ToolButton}"
-                                 ToolTip="Numeração de passos (7)"
-                                 Tag="M 9,2.5 A 6.5,6.5 0 1 1 8.9,2.5 Z M 8,7 L 9.5,6 L 9.5,13" />
+                <ui:Stack Spacing="8">
+                    <ui:Stack Orientation="Horizontal" Spacing="4">
+                        <RadioButton x:Name="ToolArrow" Style="{StaticResource ToolButton}" IsChecked="True"
+                                     ui:Chrome.Icon="{StaticResource Icon.Arrow}" ToolTip="Seta (1)" />
+                        <RadioButton x:Name="ToolRectangle" Style="{StaticResource ToolButton}"
+                                     ui:Chrome.Icon="{StaticResource Icon.Rectangle}" ToolTip="Retângulo (2)" />
+                        <RadioButton x:Name="ToolEllipse" Style="{StaticResource ToolButton}"
+                                     ui:Chrome.Icon="{StaticResource Icon.Ellipse}" ToolTip="Elipse (3)" />
+                        <RadioButton x:Name="ToolPen" Style="{StaticResource ToolButton}"
+                                     ui:Chrome.Icon="{StaticResource Icon.Freehand}" ToolTip="Caneta (4)" />
+                        <RadioButton x:Name="ToolHighlight" Style="{StaticResource ToolButton}"
+                                     ui:Chrome.Icon="{StaticResource Icon.Highlighter}" ToolTip="Marca-texto (5)" />
+                        <RadioButton x:Name="ToolText" Style="{StaticResource ToolButton}"
+                                     ui:Chrome.Icon="{StaticResource Icon.Type}" ToolTip="Texto (6)" />
+                        <RadioButton x:Name="ToolStep" Style="{StaticResource ToolButton}"
+                                     ui:Chrome.Icon="{StaticResource Icon.Number}" ToolTip="Numeração de passos (7)" />
 
-                    <Border Width="1" Margin="6,4,6,4"
-                            Background="{DynamicResource Brush.Border.Subtle}" />
+                        <Border Style="{StaticResource ToolDivider}" />
 
-                    <!-- Isolada entre divisorias: posicao comunica que ela e diferente. -->
-                    <RadioButton x:Name="ToolRedact" Style="{StaticResource RedactButton}"
-                                 ToolTip="Esconder — apaga os pixels de verdade (8)"
-                                 Tag="M 1.5,9 C 4,4.5 7,2.5 9,2.5 C 11,2.5 14,4.5 16.5,9 C 14,13.5 11,15.5 9,15.5 C 7,15.5 4,13.5 1.5,9 Z M 3,15 L 15,3" />
+                        <!-- Isolada entre divisorias: posicao comunica que ela e diferente. -->
+                        <RadioButton x:Name="ToolRedact" Style="{StaticResource RedactButton}"
+                                     ui:Chrome.Icon="{StaticResource Icon.Redact}"
+                                     ToolTip="Esconder — apaga os pixels de verdade (8)" />
 
-                    <Border Width="1" Margin="6,4,6,4"
-                            Background="{DynamicResource Brush.Border.Subtle}" />
+                        <Border Style="{StaticResource ToolDivider}" />
 
-                    <!-- Recortar muda o tamanho da imagem: vem depois das marcas. -->
-                    <RadioButton x:Name="ToolCrop" Style="{StaticResource ToolButton}"
-                                 ToolTip="Recortar — arraste a área que fica (9)"
-                                 Tag="M 5,1.5 L 5,13 L 16.5,13 M 1.5,5 L 13,5 L 13,16.5" />
+                        <!-- Recortar muda o tamanho da imagem: vem depois das marcas. -->
+                        <RadioButton x:Name="ToolCrop" Style="{StaticResource ToolButton}"
+                                     ui:Chrome.Icon="{StaticResource Icon.Crop}" ToolTip="Recortar (9)" />
 
-                    <Border Width="1" Margin="6,4,6,4"
-                            Background="{DynamicResource Brush.Border.Subtle}" />
+                        <Border Style="{StaticResource ToolDivider}" />
 
-                    <Button x:Name="UndoButton" Style="{StaticResource Button.Ghost}"
-                            Content="Desfazer" ToolTip="Ctrl+Z" />
-                    <Button x:Name="RedoButton" Style="{StaticResource Button.Ghost}"
-                            Content="Refazer" ToolTip="Ctrl+Y" />
+                        <Button x:Name="UndoButton" Style="{StaticResource Button.Icon}" Width="36" Height="34"
+                                ui:Chrome.Icon="{StaticResource Icon.Undo}" ui:Chrome.IconSize="18"
+                                AutomationProperties.Name="Desfazer" ToolTip="Desfazer (Ctrl+Z)" />
+                        <Button x:Name="RedoButton" Style="{StaticResource Button.Icon}" Width="36" Height="34"
+                                ui:Chrome.Icon="{StaticResource Icon.Redo}" ui:Chrome.IconSize="18"
+                                AutomationProperties.Name="Refazer" ToolTip="Refazer (Ctrl+Y)" />
+                    </ui:Stack>
 
-                    <!-- A acao mais provavel ganha o unico botao magenta da tela. -->
-                    <Button x:Name="CopyButton" Style="{StaticResource Button.Primary}"
-                            Content="Copiar" HorizontalAlignment="Right" Margin="12,0,0,0"
-                            ToolTip="Grava e copia, como uma captura nova (Ctrl+Enter)" />
+                    <!-- Segunda linha: opcoes da ferramenta ativa. A altura e fixa: sem opcao
+                         nenhuma a linha sumia, a barra encolhia e a imagem pulava. -->
+                    <Grid Height="30">
+                        <ui:Stack x:Name="ColorOptions" Orientation="Horizontal" Spacing="4"
+                                  VerticalAlignment="Center">
+                            <RadioButton x:Name="ColorRed" Style="{StaticResource SwatchButton}"
+                                         Background="#FFFF3B30" ToolTip="Vermelho" />
+                            <RadioButton x:Name="ColorAmber" Style="{StaticResource SwatchButton}"
+                                         Background="#FFFFC245" ToolTip="Amarelo" />
+                            <RadioButton x:Name="ColorGreen" Style="{StaticResource SwatchButton}"
+                                         Background="#FF3DDC97" ToolTip="Verde" />
+                            <RadioButton x:Name="ColorBlue" Style="{StaticResource SwatchButton}"
+                                         Background="#FF57B6FF" ToolTip="Azul" />
+                            <RadioButton x:Name="ColorMagenta" Style="{StaticResource SwatchButton}"
+                                         Background="#FFEC008C" ToolTip="Magenta" />
+                            <RadioButton x:Name="ColorWhite" Style="{StaticResource SwatchButton}"
+                                         Background="#FFFFFFFF" ToolTip="Branco" />
+
+                            <Border Style="{StaticResource ToolDivider}" />
+
+                            <!-- Tres espessuras, e nao um controle continuo: tres opcoes
+                                 decidem mais rapido que um intervalo. -->
+                            <RadioButton x:Name="ThinStroke" Style="{StaticResource StrokeButton}"
+                                         Content="1.5" ToolTip="Fino" />
+                            <RadioButton x:Name="MediumStroke" Style="{StaticResource StrokeButton}"
+                                         Content="3" ToolTip="Médio" />
+                            <RadioButton x:Name="ThickStroke" Style="{StaticResource StrokeButton}"
+                                         Content="6" ToolTip="Grosso" />
+                        </ui:Stack>
+
+                        <!-- Opcoes da ferramenta de esconder, so quando ela esta ativa. -->
+                        <ui:Stack x:Name="RedactOptions" Orientation="Horizontal" Spacing="12"
+                                  VerticalAlignment="Center" Visibility="Collapsed">
+                            <ComboBox x:Name="RedactStyle" Style="{StaticResource Input.Combo}"
+                                      Height="30" MinWidth="150" />
+                            <TextBlock Style="{StaticResource Type.Small}" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.Warning}"
+                                       Text="Ao salvar ou copiar, os pixels originais são apagados." />
+                        </ui:Stack>
+
+                        <TextBlock x:Name="CropHint" Style="{StaticResource Type.Small}"
+                                   VerticalAlignment="Center" Visibility="Collapsed"
+                                   Text="Arraste a área que fica. O resto escurece e sai ao salvar ou copiar." />
+                    </Grid>
+                </ui:Stack>
+
+                <!-- A acao mais provavel ganha o unico botao magenta da tela, na ponta. -->
+                <ui:Stack Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Gap.ButtonToButton}"
+                          VerticalAlignment="Center">
                     <Button x:Name="SaveButton" Style="{StaticResource Button.Secondary}"
-                            Content="Salvar"
+                            ui:Chrome.Icon="{StaticResource Icon.Save}" Content="Salvar"
                             ToolTip="Só grava o arquivo, sem mexer na área de transferência (Ctrl+S)" />
+                    <Button x:Name="CopyButton" Style="{StaticResource Button.Primary}"
+                            ui:Chrome.Icon="{StaticResource Icon.Copy}" Content="Copiar"
+                            ToolTip="Grava e copia, como uma captura nova (Ctrl+Enter)" />
                 </ui:Stack>
-
-                <!-- Segunda linha: opcoes da ferramenta ativa. -->
-                <ui:Stack Orientation="Horizontal" Spacing="10" x:Name="OptionsRow">
-                    <ui:Stack x:Name="ColorOptions" Orientation="Horizontal" Spacing="8"
-                              VerticalAlignment="Center">
-                        <RadioButton x:Name="ColorRed" Style="{StaticResource SwatchButton}"
-                                     Background="#FFFF3B30" IsChecked="True" GroupName="cor" />
-                        <RadioButton x:Name="ColorAmber" Style="{StaticResource SwatchButton}"
-                                     Background="#FFFFC245" GroupName="cor" />
-                        <RadioButton x:Name="ColorGreen" Style="{StaticResource SwatchButton}"
-                                     Background="#FF3DDC97" GroupName="cor" />
-                        <RadioButton x:Name="ColorBlue" Style="{StaticResource SwatchButton}"
-                                     Background="#FF57B6FF" GroupName="cor" />
-                        <RadioButton x:Name="ColorMagenta" Style="{StaticResource SwatchButton}"
-                                     Background="#FFEC008C" GroupName="cor" />
-                        <RadioButton x:Name="ColorWhite" Style="{StaticResource SwatchButton}"
-                                     Background="#FFFFFFFF" GroupName="cor" />
-
-                        <Border Width="1" Margin="4,2,4,2"
-                                Background="{DynamicResource Brush.Border.Subtle}" />
-
-                        <!-- Tres espessuras, e nao um controle continuo: tres opcoes
-                             decidem mais rapido que um intervalo. -->
-                        <RadioButton x:Name="ThinStroke" Style="{StaticResource ToolButton}"
-                                     Width="30" Height="28" ToolTip="Fino"
-                                     Tag="M 2,9 L 16,9" IsChecked="True" GroupName="espessura" />
-                        <RadioButton x:Name="MediumStroke" Style="{StaticResource ToolButton}"
-                                     Width="30" Height="28" ToolTip="Médio"
-                                     Tag="M 2,9 L 16,9 M 2,7.5 L 16,7.5 M 2,10.5 L 16,10.5"
-                                     GroupName="espessura" />
-                        <RadioButton x:Name="ThickStroke" Style="{StaticResource ToolButton}"
-                                     Width="30" Height="28" ToolTip="Grosso"
-                                     Tag="M 2,9 L 16,9 M 2,6 L 16,6 M 2,12 L 16,12"
-                                     GroupName="espessura" />
-                    </ui:Stack>
-
-                    <!-- Opcoes da ferramenta de esconder, so quando ela esta ativa. -->
-                    <ui:Stack x:Name="RedactOptions" Orientation="Horizontal" Spacing="10"
-                              VerticalAlignment="Center" Visibility="Collapsed">
-                        <ComboBox x:Name="RedactStyle" Style="{StaticResource Input.Combo}"
-                                  Height="30" MinWidth="150" />
-                        <TextBlock Style="{StaticResource Type.Small}" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource Brush.Warning}"
-                                   Text="Ao salvar ou copiar, os pixels originais são apagados." />
-                    </ui:Stack>
-                </ui:Stack>
-
-            </ui:Stack>
+            </Grid>
         </Border>
 
         <!-- Campo de texto que aparece no ponto clicado. -->

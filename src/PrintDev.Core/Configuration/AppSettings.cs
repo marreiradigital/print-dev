@@ -275,6 +275,10 @@ public sealed record AnnotationSettings
     [JsonPropertyName("espessura")]
     public double Thickness { get; init; } = 3;
 
+    /// <summary>
+    /// Tamanho do texto na espessura média (3). Com a ferramenta mais fina ou mais grossa
+    /// ele acompanha.
+    /// </summary>
     [JsonPropertyName("tamanhoDaFonte")]
     public double FontSize { get; init; } = 18;
 

@@ -1,12 +1,11 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
+using PrintDev.Controls;
 using PrintDev.Core.Annotation;
 using PrintDev.Core.Capture;
 using PrintDev.Core.Configuration;
-using PrintDev.Core.Screens;
 
 namespace PrintDev.Annotation;
 
@@ -17,16 +16,22 @@ namespace PrintDev.Annotation;
 public partial class AnnotationWindow : Window
 {
     private readonly AnnotationCanvas _canvas;
+    private readonly double _textSize;
+    private readonly double _mediumStroke;
     private Point _textAt;
 
     internal AnnotationWindow(CapturedImage image, AnnotationSettings settings)
     {
         InitializeComponent();
+        WindowFrame.Attach(this, MaximizeButton);
+
+        _textSize = settings.FontSize;
+        _mediumStroke = Math.Clamp(settings.Thickness, 1, 20);
 
         _canvas = new AnnotationCanvas(image)
         {
             Color = ParseColor(settings.Color),
-            Thickness = settings.Thickness,
+            Thickness = _mediumStroke,
             RedactionStyle = settings.RedactionStyle,
             RedactionStrength = settings.RedactionStrength,
         };
@@ -53,13 +58,6 @@ public partial class AnnotationWindow : Window
 
     /// <summary>Verdadeiro quando o usuário pediu para salvar, e não só copiar.</summary>
     internal bool ShouldSave { get; private set; }
-
-    /// <inheritdoc/>
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        WindowPlacement.RoundCorners(new WindowInteropHelper(this).Handle);
-    }
 
     private void WireTools()
     {
@@ -88,32 +86,35 @@ public partial class AnnotationWindow : Window
                 bool cropping = tool == AnnotationTool.Crop;
                 ColorOptions.Visibility = redacting || cropping ? Visibility.Collapsed : Visibility.Visible;
                 RedactOptions.Visibility = redacting ? Visibility.Visible : Visibility.Collapsed;
+                CropHint.Visibility = cropping ? Visibility.Visible : Visibility.Collapsed;
             };
         }
     }
 
     private void WireColors()
     {
-        Bind(ColorRed, "#FFFF3B30");
-        Bind(ColorAmber, "#FFFFC245");
-        Bind(ColorGreen, "#FF3DDC97");
-        Bind(ColorBlue, "#FF57B6FF");
-        Bind(ColorMagenta, "#FFEC008C");
-        Bind(ColorWhite, "#FFFFFFFF");
+        foreach (RadioButton swatch in new[] { ColorRed, ColorAmber, ColorGreen, ColorBlue, ColorMagenta, ColorWhite })
+        {
+            // A cor do traco e a da bolinha: escrita num lugar so.
+            Color color = ((SolidColorBrush)swatch.Background).Color;
+            swatch.IsChecked = color == _canvas.Color;
+            swatch.Checked += (_, _) => _canvas.Color = color;
+        }
 
-        ThinStroke.Checked += (_, _) => _canvas.Thickness = 2;
-        MediumStroke.Checked += (_, _) => _canvas.Thickness = 4;
-        ThickStroke.Checked += (_, _) => _canvas.Thickness = 7;
-
-        void Bind(RadioButton button, string hex)
-            => button.Checked += (_, _) => _canvas.Color = ParseColor(hex);
+        // O medio e a espessura das configuracoes, e as outras duas partem dela. Com valores
+        // fixos, a barra abria marcando "Fino" e desenhava com a das configuracoes, que
+        // nao era nenhuma das tres.
+        MediumStroke.IsChecked = true;
+        ThinStroke.Checked += (_, _) => _canvas.Thickness = Math.Max(1, Math.Round(_mediumStroke * 2 / 3));
+        MediumStroke.Checked += (_, _) => _canvas.Thickness = _mediumStroke;
+        ThickStroke.Checked += (_, _) => _canvas.Thickness = Math.Round(_mediumStroke * 7 / 3);
     }
 
     private void WireActions()
     {
         UndoButton.Click += (_, _) => _canvas.Undo();
         RedoButton.Click += (_, _) => _canvas.Redo();
-        CloseButton.Click += (_, _) => Close();
+        CloseButton.Click += (_, _) => CloseOrWarn("Fechar de novo descarta as marcas");
 
         CopyButton.Click += (_, _) => Finish(save: false);
         SaveButton.Click += (_, _) => Finish(save: true);
@@ -168,7 +169,7 @@ public partial class AnnotationWindow : Window
                 return;
 
             case Key.Escape:
-                CloseOrWarn();
+                CloseOrWarn("Esc de novo descarta as marcas");
                 break;
 
             case Key.Z when control:
@@ -205,22 +206,23 @@ public partial class AnnotationWindow : Window
     }
 
     /// <summary>
-    /// Fecha com Esc — mas, havendo marcas, só no segundo Esc.
+    /// Fecha — mas, havendo marcas, só na segunda vez.
     /// <para>
-    /// Esc fechava direto e jogava fora todas as marcas, e, com o editor aberto pelo
-    /// seletor, a própria captura. Um Esc a mais por engano custava o trabalho inteiro.
+    /// Esc e o X fechavam direto e jogavam fora todas as marcas, e, com o editor aberto pelo
+    /// seletor, a própria captura. Um gesto a mais por engano custava o trabalho inteiro.
     /// </para>
     /// </summary>
-    private void CloseOrWarn()
+    /// <param name="warning">O que dizer na primeira vez.</param>
+    private void CloseOrWarn(string warning)
     {
-        if (!_canvas.HasMarks || DateTime.UtcNow - _escapeWarnedAt < TimeSpan.FromSeconds(3))
+        if (!_canvas.HasMarks || DateTime.UtcNow - _closeWarnedAt < TimeSpan.FromSeconds(3))
         {
             Close();
             return;
         }
 
-        _escapeWarnedAt = DateTime.UtcNow;
-        TitleText.Text = "Esc de novo descarta as marcas";
+        _closeWarnedAt = DateTime.UtcNow;
+        TitleText.Text = warning;
         TitleText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Warning");
 
         var restore = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -233,7 +235,7 @@ public partial class AnnotationWindow : Window
         restore.Start();
     }
 
-    private DateTime _escapeWarnedAt = DateTime.MinValue;
+    private DateTime _closeWarnedAt = DateTime.MinValue;
 
     /// <summary>Abre o campo de texto no ponto clicado.</summary>
     private void BeginText(Point at)
@@ -288,7 +290,10 @@ public partial class AnnotationWindow : Window
             return;
         }
 
-        _canvas.Add(new TextAnnotation(_textAt, text, Math.Max(14, _canvas.Thickness * 6))
+        // O tamanho das configuracoes vale na espessura media; fino e grosso o acompanham.
+        double size = Math.Max(14, _textSize * _canvas.Thickness / _mediumStroke);
+
+        _canvas.Add(new TextAnnotation(_textAt, text, size)
         {
             Color = _canvas.Color,
             Thickness = _canvas.Thickness,

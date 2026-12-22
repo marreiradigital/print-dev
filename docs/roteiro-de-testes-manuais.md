@@ -154,11 +154,23 @@ pelo próprio Windows.
 
 ## 5. Anotação e ocultação
 
-- [ ] Cada uma das oito ferramentas.
+- [ ] Cada uma das nove ferramentas. Trocar de uma para outra não muda a imagem de tamanho
+      nem de lugar.
+- [ ] A espessura marcada ao abrir é a que sai no desenho.
+- [ ] Com alguma marca na imagem, `Esc` e o X só fecham na segunda vez.
+- [ ] Maximizar o editor: **não cobre a barra de tarefas**.
 - [ ] `Ctrl+Z` e `Ctrl+Y` em sequência.
 - [ ] **Esconder um trecho de texto e conferir no arquivo salvo** que os pixels foram
       substituídos — abrir a imagem e ampliar. É a promessa que a barra faz.
 - [ ] Os três estilos: pixelar, tarja e desfocar.
+
+---
+
+### Captura fixada
+
+- [ ] **Fixar** na barra do seletor: a janela abre exatamente sobre a área recortada, sem
+      faixa dos lados, com recorte pequeno, médio e grande.
+- [ ] O X aparece com o mouse em cima e fecha. Num recorte minúsculo ele não aparece.
 
 ---
 
