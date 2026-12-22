@@ -140,6 +140,10 @@ pelo próprio Windows.
 - [ ] **Capturas recentes**: o nome do arquivo aparece inteiro, com o `_`.
 - [ ] Trocar o tema do Windows com o painel aberto e `tema: sistema`: o painel acompanha.
 - [ ] Tema claro: percorrer as dez seções procurando texto sem contraste.
+- [ ] Percorrer as dez seções: o cartão tem a mesma largura em todas.
+- [ ] **Avançado → Restaurar padrões**: o primeiro clique só pergunta, e a pergunta some em
+      cinco segundos. Clique duplo não restaura.
+- [ ] Com **Efeitos de animação** desligados no Windows: a troca de seção é imediata.
 - [ ] Maximizar o painel: **não cobre a barra de tarefas** e não sangra para fora da tela.
 - [ ] Redimensionar pelas bordas e pelos cantos.
 - [ ] Navegar o painel inteiro **só pelo teclado**: o anel de foco aparece sempre.

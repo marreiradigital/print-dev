@@ -108,11 +108,24 @@
     <!--
         Sub-ajuste: aparece so quando o ajuste-pai esta ligado, com recuo e uma barra
         vertical em acento. E o que mantem o painel curto para quem nao mexe em nada.
+
+        A barra para antes da divisoria e antes da base do cartao. De ponta a ponta, ela
+        batia no canto arredondado.
     -->
-    <Style x:Key="Row.Nested" TargetType="Border">
-        <Setter Property="Margin" Value="20,0,0,0" />
-        <Setter Property="BorderThickness" Value="2,0,0,0" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Subtle}" />
+    <Style x:Key="Row.Nested" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border Width="3" CornerRadius="1.5" Margin="20,12,0,12"
+                                HorizontalAlignment="Left"
+                                Background="{DynamicResource Brush.Accent.Subtle}" />
+                        <ContentPresenter Margin="20,0,0,0" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Previa de valor: mostra o resultado exato, em mono, dentro de um poco. -->

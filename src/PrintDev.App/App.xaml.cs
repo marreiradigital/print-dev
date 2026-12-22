@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using PrintDev.Bootstrap;
 using PrintDev.Capture;
@@ -32,6 +33,13 @@ public partial class App : Application
     private SingleInstanceGuard? _instanceGuard;
     private ServiceProvider? _services;
     private ILogger _log = Serilog.Core.Logger.None;
+
+    static App()
+        // As dicas trazem as teclas de atalho. Com o segundo inteiro de espera do WPF, quem
+        // para o mouse em cima de um botao conclui que nao ha dica nenhuma.
+        => ToolTipService.InitialShowDelayProperty.OverrideMetadata(
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(450));
 
     /// <summary>Argumentos de linha de comando já interpretados.</summary>
     public StartupOptions Options { get; private set; } = StartupOptions.Default;

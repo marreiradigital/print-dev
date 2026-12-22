@@ -13,8 +13,7 @@ namespace PrintDev.Controls;
 /// exatamente a barreira que se quer.
 /// </para>
 /// <para>
-/// O controle é alinhado ao meio do RÓTULO, e não ao meio da linha inteira: quando há
-/// descrição, alinhar pelo centro da linha faz o interruptor "cair" e parecer solto.
+/// O controle fica no meio da linha inteira, como nas configurações do Windows.
 /// </para>
 /// </summary>
 public class SettingRow : ContentControl

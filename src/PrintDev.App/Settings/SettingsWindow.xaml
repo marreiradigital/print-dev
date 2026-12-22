@@ -44,7 +44,8 @@
             <Setter Property="Width" Value="46" />
             <Setter Property="Height" Value="36" />
             <Setter Property="Cursor" Value="Arrow" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <!-- Fora do Tab, como em toda janela do Windows: pelo teclado, Alt+Espaco. -->
+            <Setter Property="Focusable" Value="False" />
             <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -147,16 +148,16 @@
 
                     <ListBox x:Name="Rail" Grid.Row="0" Style="{StaticResource Nav.Rail}"
                              Margin="10,12,10,12" SelectedIndex="0">
-                        <ListBoxItem Content="Geral" />
-                        <ListBoxItem Content="Captura" />
-                        <ListBoxItem Content="Salvamento" />
-                        <ListBoxItem Content="Área de transferência" />
-                        <ListBoxItem Content="Atalhos" />
-                        <ListBoxItem Content="Histórico e limpeza" />
-                        <ListBoxItem Content="Nuvem" />
-                        <ListBoxItem Content="Atualizações" />
-                        <ListBoxItem Content="Avançado" />
-                        <ListBoxItem Content="Sobre" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.General}" Content="Geral" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.Capture}" Content="Captura" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.Save}" Content="Salvamento" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.Clipboard}" Content="Área de transferência" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.Keyboard}" Content="Atalhos" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.History}" Content="Histórico e limpeza" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.Cloud}" Content="Nuvem" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.Update}" Content="Atualizações" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.Advanced}" Content="Avançado" />
+                        <ListBoxItem ui:Chrome.Icon="{StaticResource Icon.Info}" Content="Sobre" />
                     </ListBox>
 
                     <ui:Stack Grid.Row="1" Spacing="2" Margin="20,0,20,18">
@@ -168,7 +169,12 @@
             </Border>
 
             <ScrollViewer Grid.Column="1" x:Name="ContentScroll" Style="{StaticResource Scroll.Overlay}">
-                <Grid Margin="32,28,32,40" MaxWidth="660" HorizontalAlignment="Left">
+                <!-- A coluna, e nao o conteudo, decide a largura: medido pelo conteudo, o
+                     cartao tinha uma largura diferente em cada secao. -->
+                <Grid Margin="32,28,32,40">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="660" />
+                    </Grid.ColumnDefinitions>
 
                     <!-- ========== GERAL ========== -->
                     <ui:Stack x:Name="PageGeneral" Spacing="{StaticResource Gap.CardToCard}">
@@ -206,7 +212,7 @@
                         <ui:Stack Spacing="6">
                             <TextBlock Style="{StaticResource Type.Title}" Text="Captura" />
                             <TextBlock Style="{StaticResource Type.Small}"
-                                       Text="O que aparece quando o seletor abre." />
+                                       Text="O seletor, a espera e o que acontece logo depois." />
                         </ui:Stack>
 
                         <ui:Card Title="Seletor">
@@ -255,8 +261,8 @@
                                 </ui:SettingRow>
                                 <Border Style="{StaticResource Row.Divider}"
                                         Visibility="{Binding IsChecked, ElementName=MagnifierToggle, Converter={StaticResource BoolToVisible}}" />
-                                <Border Style="{StaticResource Row.Nested}"
-                                        Visibility="{Binding IsChecked, ElementName=MagnifierToggle, Converter={StaticResource BoolToVisible}}">
+                                <ContentControl Style="{StaticResource Row.Nested}"
+                                                Visibility="{Binding IsChecked, ElementName=MagnifierToggle, Converter={StaticResource BoolToVisible}}">
                                     <ui:SettingRow Label="Ampliação">
                                         <ui:Stack Orientation="Horizontal" Spacing="12">
                                             <Slider Style="{StaticResource Input.Slider}" Width="160"
@@ -266,14 +272,14 @@
                                                        Text="{Binding MagnifierZoom, StringFormat='{}{0:0}×'}" />
                                         </ui:Stack>
                                     </ui:SettingRow>
-                                </Border>
+                                </ContentControl>
                             </ui:Stack>
                         </ui:Card>
 
                         <ui:Card Title="Captura com atraso">
                             <!-- Os limites sao os de Core/Capture/CaptureDelay.cs. -->
                             <ui:SettingRow Label="Quanto esperar"
-                                           Description="Conta na tela e abre o seletor no fim. Dá tempo de abrir um menu ou uma dica, que somem quando se aperta uma tecla. Fica na bandeja e em um atalho próprio.">
+                                           Description="Conta na tela e abre o seletor no fim. Dá tempo de abrir um menu ou uma dica.">
                                 <ui:Stack Orientation="Horizontal" Spacing="12">
                                     <Slider Style="{StaticResource Input.Slider}" Width="160"
                                             Minimum="1" Maximum="30" Value="{Binding CaptureDelaySeconds}" />
@@ -299,8 +305,8 @@
                                 </ui:SettingRow>
                                 <Border Style="{StaticResource Row.Divider}"
                                         Visibility="{Binding IsChecked, ElementName=ToastToggle, Converter={StaticResource BoolToVisible}}" />
-                                <Border Style="{StaticResource Row.Nested}"
-                                        Visibility="{Binding IsChecked, ElementName=ToastToggle, Converter={StaticResource BoolToVisible}}">
+                                <ContentControl Style="{StaticResource Row.Nested}"
+                                                Visibility="{Binding IsChecked, ElementName=ToastToggle, Converter={StaticResource BoolToVisible}}">
                                     <ui:SettingRow Label="Tempo na tela">
                                         <ui:Stack Orientation="Horizontal" Spacing="12">
                                             <Slider Style="{StaticResource Input.Slider}" Width="160"
@@ -310,7 +316,7 @@
                                                        Text="{Binding ToastSeconds, StringFormat='{}{0:0}s'}" />
                                         </ui:Stack>
                                     </ui:SettingRow>
-                                </Border>
+                                </ContentControl>
                             </ui:Stack>
                         </ui:Card>
                     </ui:Stack>
@@ -333,6 +339,7 @@
                                                  Text="{Binding Folder, Mode=OneWay}"
                                                  ToolTip="{Binding Folder, Mode=OneWay}" />
                                         <Button x:Name="ChooseFolderButton" Style="{StaticResource Button.Secondary}"
+                                                ui:Chrome.Icon="{StaticResource Icon.Folder}"
                                                 Content="Escolher…" />
                                     </ui:Stack>
                                 </ui:SettingRow>
@@ -358,8 +365,8 @@
                                 </ui:SettingRow>
                                 <Border Style="{StaticResource Row.Divider}"
                                         Visibility="{Binding JpegQualityEnabled, Converter={StaticResource BoolToVisible}}" />
-                                <Border Style="{StaticResource Row.Nested}"
-                                        Visibility="{Binding JpegQualityEnabled, Converter={StaticResource BoolToVisible}}">
+                                <ContentControl Style="{StaticResource Row.Nested}"
+                                                Visibility="{Binding JpegQualityEnabled, Converter={StaticResource BoolToVisible}}">
                                     <ui:SettingRow Label="Qualidade do JPEG">
                                         <ui:Stack Orientation="Horizontal" Spacing="12">
                                             <Slider Style="{StaticResource Input.Slider}" Width="160"
@@ -369,7 +376,7 @@
                                                        Text="{Binding JpegQuality, StringFormat='{}{0:0}'}" />
                                         </ui:Stack>
                                     </ui:SettingRow>
-                                </Border>
+                                </ContentControl>
                             </ui:Stack>
                         </ui:Card>
 
@@ -439,8 +446,9 @@
                                                  VerticalScrollBarVisibility="Auto"
                                                  Text="{Binding TextDestinationsText, UpdateSourceTrigger=LostFocus}" />
                                     </ui:Stack>
-                                    <Button x:Name="RestoreTextDestinationsButton" Style="{StaticResource Button.Ghost}"
+                                    <Button x:Name="RestoreTextDestinationsButton" Style="{StaticResource Button.Secondary}"
                                             HorizontalAlignment="Left"
+                                            ui:Chrome.Icon="{StaticResource Icon.Reset}"
                                             Content="Restaurar a lista padrão" />
                                 </ui:Stack>
                             </Border>
@@ -612,8 +620,8 @@
                                 </ui:SettingRow>
                                 <Border Style="{StaticResource Row.Divider}"
                                         Visibility="{Binding IsChecked, ElementName=CleanupToggle, Converter={StaticResource BoolToVisible}}" />
-                                <Border Style="{StaticResource Row.Nested}"
-                                        Visibility="{Binding IsChecked, ElementName=CleanupToggle, Converter={StaticResource BoolToVisible}}">
+                                <ContentControl Style="{StaticResource Row.Nested}"
+                                                Visibility="{Binding IsChecked, ElementName=CleanupToggle, Converter={StaticResource BoolToVisible}}">
                                     <ui:Stack Spacing="0">
                                         <ui:SettingRow Label="Manter por">
                                             <ui:Stack Orientation="Horizontal" Spacing="12">
@@ -650,7 +658,7 @@
                                                        TextWrapping="Wrap" />
                                         </Border>
                                     </ui:Stack>
-                                </Border>
+                                </ContentControl>
                             </ui:Stack>
                         </ui:Card>
                     </ui:Stack>
@@ -747,7 +755,8 @@
                                         <TextBlock Style="{StaticResource Type.Small}" VerticalAlignment="Center"
                                                    TextWrapping="Wrap" MaxWidth="300"
                                                    Text="{Binding UpdateStatus}" />
-                                        <Button x:Name="CheckUpdatesButton" Style="{StaticResource Button.Ghost}"
+                                        <Button x:Name="CheckUpdatesButton" Style="{StaticResource Button.Secondary}"
+                                                ui:Chrome.Icon="{StaticResource Icon.Update}"
                                                 Content="Procurar agora" />
                                     </ui:Stack>
                                 </ui:SettingRow>
@@ -796,9 +805,11 @@
                                 <Border Style="{StaticResource Row.Divider}" />
                                 <ui:SettingRow Label="Arquivos">
                                     <ui:Stack Orientation="Horizontal" Spacing="{StaticResource Gap.ButtonToButton}">
-                                        <Button x:Name="OpenLogsButton" Style="{StaticResource Button.Ghost}"
+                                        <Button x:Name="OpenLogsButton" Style="{StaticResource Button.Secondary}"
+                                                ui:Chrome.Icon="{StaticResource Icon.Log}"
                                                 Content="Abrir os logs" />
-                                        <Button x:Name="OpenSettingsFileButton" Style="{StaticResource Button.Ghost}"
+                                        <Button x:Name="OpenSettingsFileButton" Style="{StaticResource Button.Secondary}"
+                                                ui:Chrome.Icon="{StaticResource Icon.Braces}"
                                                 Content="Abrir o settings.json" />
                                     </ui:Stack>
                                 </ui:SettingRow>
@@ -808,8 +819,17 @@
                         <ui:Card Title="Recomeçar">
                             <ui:SettingRow Label="Restaurar tudo para o padrão"
                                            Description="Devolve todas as configurações ao estado de fábrica. Não apaga captura nenhuma.">
-                                <Button x:Name="RestoreDefaultsButton" Style="{StaticResource Button.Danger}"
-                                        Content="Restaurar padrões" />
+                                <Button x:Name="RestoreDefaultsButton" Content="Restaurar padrões"
+                                        ui:Chrome.Icon="{StaticResource Icon.Reset}"
+                                        Height="{DynamicResource Size.Control}" Padding="{DynamicResource Pad.Button}">
+                                    <Button.Style>
+                                        <!-- Sozinho numa linha, sem contorno, ele parece um
+                                             texto vermelho, e nao um botao. -->
+                                        <Style TargetType="Button" BasedOn="{StaticResource Button.Danger}">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
                             </ui:SettingRow>
                         </ui:Card>
                     </ui:Stack>
@@ -844,13 +864,16 @@
                             </ui:Stack>
                         </ui:Card>
 
-                        <ui:Card Title="Tipografia">
+                        <ui:Card Title="Fontes e ícones">
                             <ui:Stack Spacing="0">
                                 <ui:SettingRow Label="Archivo"
                                                Description="Omnibus-Type · SIL Open Font License 1.1" />
                                 <Border Style="{StaticResource Row.Divider}" />
                                 <ui:SettingRow Label="JetBrains Mono"
                                                Description="JetBrains · SIL Open Font License 1.1" />
+                                <Border Style="{StaticResource Row.Divider}" />
+                                <ui:SettingRow Label="Lucide"
+                                               Description="Lucide Contributors · ISC License" />
                             </ui:Stack>
                         </ui:Card>
                     </ui:Stack>

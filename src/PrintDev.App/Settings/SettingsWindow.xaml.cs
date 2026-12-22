@@ -3,13 +3,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using PrintDev.Controls;
 using PrintDev.Core.Hotkeys;
 using PrintDev.Core.Infrastructure;
 using PrintDev.Core.Maintenance;
 using PrintDev.Core.Runtime;
 using PrintDev.Core.Screens;
+using PrintDev.Theme;
 
 namespace PrintDev.Settings;
 
@@ -26,6 +27,17 @@ public partial class SettingsWindow : Window
     private readonly CleanupService _cleanup;
     private UIElement[] _pages = [];
     private int _recordings;
+
+    /// <summary>Quanto a pergunta de restaurar os padrões espera pela resposta.</summary>
+    private readonly DispatcherTimer _restoreQuestion = new() { Interval = TimeSpan.FromSeconds(5) };
+
+    /// <summary>
+    /// Tempo mínimo entre a pergunta aparecer e a resposta valer: um clique duplo não pode
+    /// perguntar e responder de uma vez só.
+    /// </summary>
+    private static readonly TimeSpan RestoreGuard = TimeSpan.FromMilliseconds(600);
+
+    private DateTime _restoreAskedAt;
 
     internal SettingsWindow(
         SettingsViewModel model, IAppPaths paths, HotkeyManager hotkeys, CleanupService cleanup)
@@ -54,7 +66,8 @@ public partial class SettingsWindow : Window
         RestoreTextDestinationsButton.Click += (_, _) => model.RestoreTextDestinations();
         OpenLogsButton.Click += (_, _) => ShellOpen.Folder(_paths.LogsDirectory);
         OpenSettingsFileButton.Click += (_, _) => ShellOpen.File(_paths.SettingsFile);
-        RestoreDefaultsButton.Click += (_, _) => _model.RestoreDefaults();
+        RestoreDefaultsButton.Click += (_, _) => RestoreDefaults();
+        _restoreQuestion.Tick += (_, _) => ForgetRestoreQuestion();
 
         // Procurar e uma ida a rede: o botao desliga enquanto isso, senao cliques
         // repetidos empilham consultas que o servico ja recusaria por cota.
@@ -108,7 +121,7 @@ public partial class SettingsWindow : Window
                 // O atalho novo e registrado por quem escuta a mudanca das configuracoes,
                 // numa fila de prioridade normal. O aviso de conflito so e conferido
                 // depois dela, senao mostraria o resultado do atalho anterior.
-                Dispatcher.BeginInvoke(RefreshHotkeyWarning, System.Windows.Threading.DispatcherPriority.Background);
+                Dispatcher.BeginInvoke(RefreshHotkeyWarning, DispatcherPriority.Background);
             };
         }
     }
@@ -212,16 +225,11 @@ public partial class SettingsWindow : Window
         }
 
         UIElement page = _pages[index];
-        var move = new TranslateTransform(0, 6);
+        var move = new TranslateTransform();
         page.RenderTransform = move;
 
-        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
-        move.BeginAnimation(
-            TranslateTransform.YProperty,
-            new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(160))
-            {
-                EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut },
-            });
+        Motion.Animate(page, OpacityProperty, 1, Motion.Enter, from: 0);
+        Motion.Animate(move, TranslateTransform.YProperty, 0, Motion.Enter, from: 6);
 
         if (ReferenceEquals(page, PageHotkeys))
         {
@@ -251,6 +259,35 @@ public partial class SettingsWindow : Window
             failures.Select(f => f.Error ?? $"O atalho {f.Text} não foi aceito."));
 
         HotkeyWarning.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>
+    /// Restaura os padrões no segundo clique. Um só zerava a pasta, os atalhos e todo o
+    /// resto, sem volta.
+    /// </summary>
+    private void RestoreDefaults()
+    {
+        if (!_restoreQuestion.IsEnabled)
+        {
+            _restoreAskedAt = DateTime.UtcNow;
+            _restoreQuestion.Start();
+            RestoreDefaultsButton.Content = "Clicar de novo confirma";
+            return;
+        }
+
+        if (DateTime.UtcNow - _restoreAskedAt < RestoreGuard)
+        {
+            return;
+        }
+
+        ForgetRestoreQuestion();
+        _model.RestoreDefaults();
+    }
+
+    private void ForgetRestoreQuestion()
+    {
+        _restoreQuestion.Stop();
+        RestoreDefaultsButton.Content = "Restaurar padrões";
     }
 
     /// <summary>
