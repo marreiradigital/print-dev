@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Hardcodet.Wpf.TaskbarNotification;
 using PrintDev.Core.Capture;
 using PrintDev.Core.Clipboard;
@@ -9,6 +10,7 @@ using PrintDev.Core.History;
 using PrintDev.Core.Hotkeys;
 using PrintDev.Core.Infrastructure;
 using PrintDev.Core.Runtime;
+using PrintDev.Core.Screens;
 using PrintDev.Core.Updates;
 using PrintDev.Settings;
 using Serilog;
@@ -33,10 +35,27 @@ public sealed class TrayIconHost : IDisposable
     private readonly UpdateService _updates;
     private readonly ILogger _log;
     private TaskbarIcon? _icon;
-    private MenuItem? _updateItem;
 
-    /// <summary>Marca os itens do menu que sao recriados a cada abertura.</summary>
-    private const string HistoryTag = "historico";
+    // Os itens que mudam: o resto do menu e montado uma vez e fica como esta.
+    private readonly MenuItem _captureItem;
+    private readonly MenuItem _delayItem;
+    private readonly MenuItem _recentItem;
+    private readonly MenuItem _updateItem;
+
+    /// <summary>
+    /// Quanto esperar depois do clique num item que captura. O menu sai de cena aos poucos, e
+    /// a tela congelada antes disso traria ele junto.
+    /// </summary>
+    private static readonly TimeSpan MenuFade = TimeSpan.FromMilliseconds(200);
+
+    /// <summary>
+    /// Pedido de captura pelo menu, com a espera escolhida. Zero é já.
+    /// <para>
+    /// É um evento, como os do aviso, para o coordenador de captura continuar nascendo só
+    /// quando a primeira captura acontece, e não junto com a bandeja.
+    /// </para>
+    /// </summary>
+    public event EventHandler<TimeSpan>? CaptureRequested;
 
     public TrayIconHost(
         IAppPaths paths,
@@ -56,6 +75,11 @@ public sealed class TrayIconHost : IDisposable
         _settingsWindow = settingsWindow;
         _updates = updates;
         _log = log.ForContext<TrayIconHost>();
+
+        _captureItem = ItemFor("Capturar", "Icon.Capture", () => RequestCapture(TimeSpan.Zero));
+        _delayItem = ItemFor("Capturar com atraso", "Icon.Timer");
+        _recentItem = ItemFor("Capturas recentes", "Icon.History");
+        _updateItem = ItemFor("Procurar atualizações", "Icon.Update", OnUpdateClicked);
     }
 
     /// <summary>Cria o ícone e o coloca na bandeja.</summary>
@@ -76,6 +100,10 @@ public sealed class TrayIconHost : IDisposable
             MenuActivation = PopupActivationMode.RightClick,
         };
 
+        // Antes de abrir, e nao depois: remontado ja aberto, o menu aparecia com o conteudo
+        // da vez anterior e mudava de tamanho em seguida, calculado para o lugar errado.
+        _icon.PreviewTrayContextMenuOpen += (_, _) => RefreshMenu();
+
         // Clique com o botao esquerdo abre o painel. Sem isto o icone so responde ao
         // botao direito, e um clique comum nao faz nada - o que passa impressao de
         // programa quebrado, porque icone de bandeja abre no clique em todo lugar.
@@ -90,95 +118,120 @@ public sealed class TrayIconHost : IDisposable
 
     private ContextMenu BuildMenu()
     {
-        var menu = new ContextMenu();
+        RefreshMenu();
 
-        // O menu e remontado a cada abertura: o historico muda o tempo todo, e uma lista
-        // congelada na inicializacao mostraria capturas que ja nao existem.
-        menu.Opened += (_, _) => Rebuild(menu);
-
-        menu.Items.Add(MenuItemFor("Configurações", _settingsWindow.Show));
-        menu.Items.Add(new Separator());
-
-        menu.Items.Add(MenuItemFor(
-            "Abrir pasta de capturas",
-            () => OpenFolder(CaptureFolderResolver.ResolveRoot(_settings.Current, _paths))));
-
-        menu.Items.Add(MenuItemFor(
-            "Abrir pasta de logs",
-            () => OpenFolder(_paths.LogsDirectory)));
-
-        // Enquanto o painel de configuracoes nao existe, editar o JSON e o caminho
-        // oficial - e ele continua valendo depois, porque o programa relê o arquivo
-        // sozinho quando ele muda.
-        menu.Items.Add(MenuItemFor(
-            "Editar configurações (settings.json)",
-            () => OpenFile(_paths.SettingsFile)));
-
-        menu.Items.Add(new Separator());
-
-        _updateItem = new MenuItem();
-        _updateItem.Click += (_, _) => OnUpdateClicked();
-        RefreshUpdateItem();
-        menu.Items.Add(_updateItem);
-
-        menu.Items.Add(new Separator());
-
-        menu.Items.Add(MenuItemFor("Sair", () =>
+        return new ContextMenu
         {
-            _log.Information("Encerrando pelo menu da bandeja");
-            Application.Current.Shutdown(0);
-        }));
+            Items =
+            {
+                _captureItem,
+                _delayItem,
+                _recentItem,
+                new Separator(),
+                ItemFor("Configurações", "Icon.Settings", _settingsWindow.Show),
+                ItemFor(
+                    "Abrir pasta de capturas",
+                    "Icon.Folder",
+                    () => OpenFolder(CaptureFolderResolver.ResolveRoot(_settings.Current, _paths))),
+                ItemFor("Abrir pasta de logs", "Icon.Log", () => OpenFolder(_paths.LogsDirectory)),
 
-        return menu;
+                // O painel cobre o dia a dia; o arquivo cobre o resto, e o programa o rele
+                // sozinho quando ele muda.
+                ItemFor("Editar settings.json", "Icon.Braces", () => OpenFile(_paths.SettingsFile)),
+                new Separator(),
+                _updateItem,
+                ItemFor("Sair", "Icon.Exit", () =>
+                {
+                    _log.Information("Encerrando pelo menu da bandeja");
+                    Application.Current.Shutdown(0);
+                }),
+            },
+        };
     }
 
     /// <summary>
-    /// Remonta o menu, com o submenu de capturas recentes atualizado.
+    /// Põe o menu em dia. O histórico muda o tempo todo, e atalho e atraso mudam no painel:
+    /// uma lista montada na partida mostraria o que já não vale.
     /// </summary>
-    private void Rebuild(ContextMenu menu)
+    private void RefreshMenu()
     {
+        AppSettings settings = _settings.Current;
+
+        _captureItem.InputGestureText = settings.Hotkeys.Capture;
+        RefreshDelays(settings);
+        RefreshRecent(settings);
         RefreshUpdateItem();
+    }
 
-        // Tira o submenu anterior, se houver, e o recria com o estado de agora. O separador
-        // que vem junto tambem: filtrando so MenuItem, ele ficava, e cada abertura do menu
-        // empilhava mais uma linha.
-        foreach (object item in menu.Items.OfType<object>().Where(i => i is System.Windows.FrameworkElement { Tag: HistoryTag }).ToList())
-        {
-            menu.Items.Remove(item);
-        }
+    /// <summary>
+    /// As esperas à escolha. A das configurações entra na lista mesmo quando não é uma das
+    /// três de sempre, e é ela que mostra o atalho: é a que ele usa.
+    /// </summary>
+    private void RefreshDelays(AppSettings settings)
+    {
+        int configured = (int)Math.Round(CaptureDelay.From(settings.Capture).TotalSeconds);
 
-        if (!_settings.Current.History.ShowInTray)
+        _delayItem.Items.Clear();
+
+        foreach (int seconds in new SortedSet<int> { 3, 5, 10, configured })
         {
-            return;
+            MenuItem item = ItemFor(
+                seconds == 1 ? "1 segundo" : $"{seconds} segundos",
+                icon: null,
+                () => RequestCapture(TimeSpan.FromSeconds(seconds)));
+
+            if (seconds == configured)
+            {
+                item.InputGestureText = settings.Hotkeys.DelayedCapture;
+            }
+
+            _delayItem.Items.Add(item);
         }
+    }
+
+    private void RefreshRecent(AppSettings settings)
+    {
+        _recentItem.Items.Clear();
+        _recentItem.Visibility = settings.History.ShowInTray ? Visibility.Visible : Visibility.Collapsed;
 
         IReadOnlyList<CaptureHistoryItem> items = _history.Items;
-        var submenu = new MenuItem { Header = "Capturas recentes", Tag = HistoryTag };
 
         if (items.Count == 0)
         {
-            submenu.Items.Add(new MenuItem { Header = "Nada capturado ainda", IsEnabled = false });
+            _recentItem.Items.Add(new MenuItem { Header = "Nada capturado ainda", IsEnabled = false });
+            return;
         }
-        else
+
+        foreach (CaptureHistoryItem item in items)
         {
-            foreach (CaptureHistoryItem item in items)
-            {
-                submenu.Items.Add(HistoryEntry(item));
-            }
-
-            submenu.Items.Add(new Separator());
-            submenu.Items.Add(MenuItemFor("Limpar a lista", _history.Clear));
+            _recentItem.Items.Add(HistoryEntry(item));
         }
 
-        menu.Items.Insert(0, submenu);
-        menu.Items.Insert(1, new Separator { Tag = HistoryTag });
+        _recentItem.Items.Add(new Separator());
+        _recentItem.Items.Add(ItemFor("Limpar a lista", "Icon.Trash", _history.Clear));
+    }
+
+    /// <summary>Pede a captura quando o menu já saiu mesmo da tela.</summary>
+    private void RequestCapture(TimeSpan delay)
+    {
+        var wait = new DispatcherTimer(DispatcherPriority.Normal) { Interval = MenuFade };
+
+        wait.Tick += (_, _) =>
+        {
+            wait.Stop();
+            WindowPlacement.WaitForCompositor();
+            CaptureRequested?.Invoke(this, delay);
+        };
+
+        wait.Start();
     }
 
     private MenuItem HistoryEntry(CaptureHistoryItem item)
     {
         var entry = new MenuItem
         {
-            Header = $"{item.DisplayName}   {item.Width}×{item.Height}",
+            Header = item.DisplayName,
+            InputGestureText = $"{item.Width}×{item.Height}",
             Icon = new Image { Source = item.Thumbnail, Width = 32, Height = 22, Stretch = Stretch.UniformToFill },
             // So da para recopiar o que esta em disco: o historico guarda so a miniatura.
             // Uma captura que nao chegou ao disco ficava clicavel e o clique nao fazia nada.
@@ -256,11 +309,6 @@ public sealed class TrayIconHost : IDisposable
     /// <summary>Põe no item do menu o rótulo que corresponde ao estado de agora.</summary>
     private void RefreshUpdateItem()
     {
-        if (_updateItem is null)
-        {
-            return;
-        }
-
         UpdateCheckResult resultado = _updates.Last;
 
         _updateItem.Header = resultado.Status switch
@@ -294,10 +342,25 @@ public sealed class TrayIconHost : IDisposable
         });
     }
 
-    private static MenuItem MenuItemFor(string header, Action onClick)
+    /// <param name="header">O que o item diz.</param>
+    /// <param name="icon">A chave do ícone em <c>Theme/Icons.xaml</c>.</param>
+    /// <param name="onClick">O que ele faz. Nulo para o que só abre um submenu.</param>
+    private static MenuItem ItemFor(string header, string? icon, Action? onClick = null)
     {
         var item = new MenuItem { Header = header };
-        item.Click += (_, _) => onClick();
+
+        if (icon is not null)
+        {
+            var glyph = new Controls.Icon();
+            glyph.SetResourceReference(Controls.Icon.DataProperty, icon);
+            item.Icon = glyph;
+        }
+
+        if (onClick is not null)
+        {
+            item.Click += (_, _) => onClick();
+        }
+
         return item;
     }
 

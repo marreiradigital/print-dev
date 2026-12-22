@@ -67,9 +67,7 @@
                                              Data="{TemplateBinding ui:Chrome.Icon}"
                                              Size="{TemplateBinding ui:Chrome.IconSize}"
                                              VerticalAlignment="Center" />
-                                    <ContentPresenter x:Name="Label"
-                                                      VerticalAlignment="Center"
-                                                      RecognizesAccessKey="True" />
+                                    <ContentPresenter x:Name="Label" VerticalAlignment="Center" />
                                 </ui:Stack>
                             </Grid>
                         </Border>

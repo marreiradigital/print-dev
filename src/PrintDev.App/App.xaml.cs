@@ -120,7 +120,10 @@ public partial class App : Application
         // Programa movido de pasta deixa a entrada de inicializacao apontando para o
         // nada, e o usuario so descobre no proximo logon.
         _services.GetRequiredService<AutoStartService>().RepairIfMoved();
-        _services.GetRequiredService<TrayIconHost>().Show();
+
+        var tray = _services.GetRequiredService<TrayIconHost>();
+        tray.CaptureRequested += (_, delay) => _services.GetRequiredService<CaptureCoordinator>().CaptureAfter(delay);
+        tray.Show();
 
         // O aviso pede a anotacao por evento; e aqui que o pedido encontra quem executa.
         var toasts = _services.GetRequiredService<ToastHost>();

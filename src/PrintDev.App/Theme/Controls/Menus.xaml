@@ -157,11 +157,12 @@
                                               VerticalAlignment="Center"
                                               TextElement.Foreground="{DynamicResource Brush.Text.Secondary}" />
 
+                            <!-- Sem tecla de acesso (RecognizesAccessKey): com ela, o
+                                 primeiro "_" de um nome de arquivo sumia da tela. -->
                             <ContentPresenter x:Name="Label" Grid.Column="1"
                                               ContentSource="Header"
                                               Margin="{TemplateBinding Padding}"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True" />
+                                              VerticalAlignment="Center" />
 
                             <TextBlock x:Name="Gesture" Grid.Column="2"
                                        Style="{StaticResource Type.MonoSmall}"

@@ -67,6 +67,15 @@ public sealed partial class ThemeResourcesTests
         Assert.Empty(crossed);
     }
 
+    /// <summary>
+    /// Com a tecla de acesso ligada, o WPF tira o primeiro "_" do texto e sublinha a letra
+    /// seguinte: <c>PrintDev_2026.png</c> aparecia no menu como <c>PrintDev2026.png</c>. O
+    /// programa não usa tecla de acesso em lugar nenhum.
+    /// </summary>
+    [Fact]
+    public void Nenhum_modelo_come_o_sublinhado_dos_nomes()
+        => Assert.DoesNotContain(ThemeFiles(), file => File.ReadAllText(file).Contains("RecognizesAccessKey=\"True\"", StringComparison.Ordinal));
+
     private static IEnumerable<string> ThemeFiles()
         => Directory.EnumerateFiles(Path.Combine(App, "Theme"), "*.xaml", SearchOption.AllDirectories);
 

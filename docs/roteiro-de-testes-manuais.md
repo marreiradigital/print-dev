@@ -131,7 +131,11 @@ pelo próprio Windows.
 
 ## 4. Interface
 
-- [ ] Menu da bandeja segue o tema escuro.
+- [ ] Menu da bandeja segue o tema, claro e escuro, e já abre com o conteúdo certo: não muda
+      de tamanho depois de aberto.
+- [ ] **Capturar** e **Capturar com atraso** pelo menu da bandeja: o menu não aparece na
+      imagem.
+- [ ] **Capturas recentes**: o nome do arquivo aparece inteiro, com o `_`.
 - [ ] Trocar o tema do Windows com o painel aberto e `tema: sistema`: o painel acompanha.
 - [ ] Tema claro: percorrer as dez seções procurando texto sem contraste.
 - [ ] Maximizar o painel: **não cobre a barra de tarefas** e não sangra para fora da tela.

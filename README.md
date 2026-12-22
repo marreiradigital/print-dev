@@ -160,7 +160,8 @@ reconhecimento de texto, onde viraria letra, nem no conta-gotas, onde taparia a 
 ### Captura com atraso
 
 Menu aberto, dica, lista suspensa: tudo isso some quando se aperta uma tecla ou se clica fora.
-`Ctrl+Alt+PrtSc` mostra uma contagem na tela e só abre o seletor no fim. Abra o menu enquanto ela corre: a tela é
+`Ctrl+Alt+PrtSc`, ou **Capturar com atraso** no menu da bandeja (3, 5 ou 10 segundos), mostra
+uma contagem na tela e só abre o seletor no fim. Abra o menu enquanto ela corre: a tela é
 congelada com ele lá.
 
 A contagem não toma o foco nem aparece na imagem. A mesma combinação cancela, o X também, e
