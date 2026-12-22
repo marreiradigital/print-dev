@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <title>Print Dev — capturador de tela para quem programa</title>
-<meta name="description" content="Substitui o PrtSc do Windows: uma captura, um Ctrl+V, e o destino certo recebe o que sabe consumir. Terminal e editor de código recebem o caminho do arquivo; todo o resto recebe a imagem. Gratuito, sem nuvem, em português.">
+<meta name="description" content="Substitui o PrtSc do Windows: uma captura, um Ctrl+V, e o destino certo recebe o que sabe consumir. Terminal e editor de código recebem o caminho do arquivo; todo o resto recebe a imagem. Gratuito, sem conta, em português.">
 <link rel="canonical" href="https://printdev.marreira.dev/">
 <meta name="author" content="Paulo Marreira">
 <meta name="theme-color" content="#0a0a0c">
@@ -123,7 +123,7 @@
         <span>·</span>
         <span>o arquivo é sempre salvo</span>
         <span>·</span>
-        <span>sem nuvem, sem conta</span>
+        <span>sem conta, sem telemetria</span>
       </p>
     </div>
 
@@ -430,13 +430,20 @@
           <summary>Alguma coisa é enviada para a internet?</summary>
           <div>
             <p>
-              Nada. Não há conta, telemetria, atualização automática nem envio para nuvem.
-              O reconhecimento de texto usa o motor que já vem no Windows, offline. As
-              capturas ficam só na pasta que você escolher.
+              Nenhuma captura sai do computador sem você pedir. Elas ficam na pasta que você
+              escolher, não há conta nem telemetria, e o reconhecimento de texto usa o motor
+              que já vem no Windows, offline.
             </p>
             <p>
-              Envio para a nuvem está fora de escopo de propósito: justamente a captura que
-              costuma ter segredo dentro.
+              Existe um botão <strong>Nuvem</strong> no aviso de captura, para quando você
+              precisa de um link: ele publica aquela imagem e copia um endereço que morre
+              sozinho em 48 horas. É sempre um clique seu, uma captura de cada vez, e não há
+              opção que ligue envio automático. Quem tiver o link vê a imagem.
+            </p>
+            <p>
+              Fora isso, o programa pergunta ao GitHub, a cada 12 horas, se saiu versão nova.
+              A consulta é anônima, e dá para desligar em
+              <strong>Configurações → Atualizações</strong>.
             </p>
           </div>
         </details>
@@ -676,7 +683,7 @@ try {
       elemento("span", null, "·"),
       elemento("span", null, `publicada em ${dataLegivel(recente.published_at)}`),
       elemento("span", null, "·"),
-      elemento("span", null, "sem nuvem, sem conta"),
+      elemento("span", null, "sem conta, sem telemetria"),
     );
 
     lista.replaceChildren(...versoes.map((v, i) => cartaoDeVersao(v, i === 0)));
