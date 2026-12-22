@@ -20,7 +20,7 @@
 <meta property="og:image" content="https://printdev.marreira.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Print Dev — o seletor de área sobre um terminal, com a moldura magenta e o badge de dimensões">
+<meta property="og:image:alt" content="Print Dev — o seletor de área sobre um terminal, com a moldura magenta e a lupa de pixels">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Print Dev — capturador de tela para quem programa">
@@ -276,6 +276,16 @@
         </article>
 
         <article class="cartao">
+          <h3>Captura com atraso</h3>
+          <p>
+            Menu que fecha no primeiro clique, dica que some quando o mouse sai: conta na
+            tela, você arruma a cena, e o seletor abre com ela já congelada. O atraso vai de
+            1 a 30 segundos.
+          </p>
+          <p class="tecla"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>PrtSc</kbd></p>
+        </article>
+
+        <article class="cartao">
           <h3>Repetir a mesma região</h3>
           <p>
             Captura de novo o retângulo exato da última vez. Serve para acompanhar algo que
@@ -342,23 +352,33 @@
 
       <div class="galeria">
         <figure>
+          <img src="assets/aviso.png" width="980" height="680" loading="lazy"
+               alt="O aviso de captura no canto da tela, sobre um terminal: miniatura, nome do arquivo, dimensões, os botões Anotar, Fixar, Copiar caminho, Nuvem e Desfazer, e o X para fechar.">
+          <figcaption>O aviso — cinco ações, e some sozinho sem tirar o foco de onde você digita</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/editor.png" width="980" height="680" loading="lazy"
+               alt="O editor de anotação com uma mensagem de erro cercada por um retângulo, uma seta, dois passos numerados e o caminho da pasta escondido.">
+          <figcaption>O editor — nove ferramentas, e esconder apaga os pixels de verdade</figcaption>
+        </figure>
+        <figure>
           <img src="assets/painel-transferencia.png" width="980" height="680" loading="lazy"
-               alt="Painel de configurações do Print Dev, seção Área de transferência: o que copiar, como o caminho é escrito e uma prévia ao vivo do texto exato que será colado.">
+               alt="Painel de configurações do Print Dev, seção Área de transferência: formato do caminho, aspas, raiz do WSL e uma prévia ao vivo do texto exato que será colado.">
           <figcaption>Área de transferência — com prévia ao vivo do que será colado</figcaption>
         </figure>
         <figure>
           <img src="assets/painel-atalhos.png" width="980" height="680" loading="lazy"
-               alt="Painel de configurações, seção Atalhos: cada combinação de teclas mostrada em keycaps monoespaçados.">
+               alt="Painel de configurações, seção Atalhos: a combinação de teclas de cada ação, num campo que grava ao apertar.">
           <figcaption>Atalhos — todos configuráveis, valendo na hora</figcaption>
         </figure>
         <figure>
           <img src="assets/painel-captura.png" width="980" height="680" loading="lazy"
-               alt="Painel de configurações, seção Captura: modo padrão do seletor, escurecimento, lupa e atraso.">
+               alt="Painel de configurações, seção Captura: modo ao abrir, escurecimento, linhas-guia, dimensões, cursor do mouse e lupa.">
           <figcaption>Captura — do escurecimento ao zoom da lupa</figcaption>
         </figure>
         <figure>
           <img src="assets/painel-salvamento.png" width="980" height="680" loading="lazy"
-               alt="Painel de configurações, seção Salvamento: pasta, formato, qualidade e modelo de nome de arquivo.">
+               alt="Painel de configurações, seção Salvamento: organização, formato, modelo do nome e uma prévia de como o arquivo vai se chamar.">
           <figcaption>Salvamento — com prévia do nome do arquivo</figcaption>
         </figure>
       </div>

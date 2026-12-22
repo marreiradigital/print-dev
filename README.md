@@ -40,7 +40,7 @@ quando você só queria copiar.
 
 <div align="center">
 
-![A seção Área de transferência do painel, mostrando o que copiar e a prévia ao vivo do texto que será colado](site/assets/painel-transferencia.png)
+![A seção Área de transferência do painel, com o formato do caminho e a prévia ao vivo do texto que será colado](site/assets/painel-transferencia.png)
 
 </div>
 
@@ -67,7 +67,7 @@ e execute. Leva menos de um minuto.
 
 <div align="center">
 
-![A seção Atalhos do painel, com cada combinação em keycaps](site/assets/painel-atalhos.png)
+![A seção Atalhos do painel, com a combinação de cada ação](site/assets/painel-atalhos.png)
 
 </div>
 
@@ -187,6 +187,12 @@ Um aviso aparece no canto do **monitor onde a captura aconteceu** — não sempr
 principal, porque quem capturou no monitor secundário está olhando para ele. Traz a
 miniatura, o nome do arquivo, as dimensões e as ações:
 
+<div align="center">
+
+![O aviso de captura no canto da tela: miniatura, nome do arquivo, dimensões, os botões Anotar, Fixar, Copiar caminho, Nuvem e Desfazer, e o X para fechar](site/assets/aviso.png)
+
+</div>
+
 | Ação | O que faz |
 |---|---|
 | **Anotar** | Abre o editor de anotação |
@@ -244,6 +250,12 @@ e a imagem vem do arquivo em disco, não da miniatura, porque guardar vinte capt
 tela cheia em memória passaria de cem megabytes.
 
 ## Anotar e esconder
+
+<div align="center">
+
+![O editor com um erro cercado por um retângulo, uma seta, dois passos numerados e o caminho da pasta escondido](site/assets/editor.png)
+
+</div>
 
 | Ferramenta | Tecla |
 |---|---|
