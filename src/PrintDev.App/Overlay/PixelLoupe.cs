@@ -36,6 +36,9 @@ internal sealed class PixelLoupe : ContainerVisual
     /// </summary>
     private const double Footer = 44;
 
+    /// <summary>Raio dos cantos da moldura.</summary>
+    private const double Corner = 8;
+
     /// <summary>Distância entre o cursor e a lupa.</summary>
     private const double Gap = 24;
 
@@ -92,7 +95,7 @@ internal sealed class PixelLoupe : ContainerVisual
 
         using (DrawingContext context = _frame.RenderOpen())
         {
-            context.DrawRoundedRectangle(_background, _outerPen, new Rect(0, 0, Side, Side + Footer), 8, 8);
+            context.DrawRoundedRectangle(_background, _outerPen, new Rect(0, 0, Side, Side + Footer), Corner, Corner);
         }
 
         Children.Add(_frame);
@@ -188,7 +191,7 @@ internal sealed class PixelLoupe : ContainerVisual
             _at = (int.MinValue, int.MinValue, 0);
 
             using DrawingContext context = _image.RenderOpen();
-            context.DrawRoundedRectangle(new ImageBrush(_bitmap), null, new Rect(0, 0, Side, Side), 8, 8);
+            context.DrawGeometry(new ImageBrush(_bitmap), null, PixelArea());
         }
 
         // O seletor tambem redesenha por outros motivos, e nesses quadros a lupa continua
@@ -202,6 +205,30 @@ internal sealed class PixelLoupe : ContainerVisual
         frozen.CopyInto(new PixelRect(cursor.X - half, cursor.Y - half, source, source), _pixels, OutsideColor);
         _bitmap.WritePixels(new Int32Rect(0, 0, source, source), _pixels, source * CapturedImage.BytesPerPixel, 0);
         _at = (cursor.X, cursor.Y, source);
+    }
+
+    /// <summary>
+    /// O quadrado dos pixels: arredondado em cima, junto com a moldura, e reto embaixo, onde
+    /// encosta no rodapé. Arredondado nos quatro cantos, um fundo claro mostrava dois
+    /// entalhes escuros no meio da lupa.
+    /// </summary>
+    private static StreamGeometry PixelArea()
+    {
+        var round = new Size(Corner, Corner);
+        var shape = new StreamGeometry();
+
+        using (StreamGeometryContext figure = shape.Open())
+        {
+            figure.BeginFigure(new Point(0, Side), isFilled: true, isClosed: true);
+            figure.LineTo(new Point(0, Corner), isStroked: false, isSmoothJoin: false);
+            figure.ArcTo(new Point(Corner, 0), round, 0, false, SweepDirection.Clockwise, isStroked: false, isSmoothJoin: false);
+            figure.LineTo(new Point(Side - Corner, 0), isStroked: false, isSmoothJoin: false);
+            figure.ArcTo(new Point(Side, Corner), round, 0, false, SweepDirection.Clockwise, isStroked: false, isSmoothJoin: false);
+            figure.LineTo(new Point(Side, Side), isStroked: false, isSmoothJoin: false);
+        }
+
+        shape.Freeze();
+        return shape;
     }
 
     /// <summary>A grade e a célula do centro, que é o pixel exato sob a ponta do cursor.</summary>
