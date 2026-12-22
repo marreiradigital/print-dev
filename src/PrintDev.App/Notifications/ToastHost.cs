@@ -30,6 +30,10 @@ public sealed class ToastHost
     /// </summary>
     private static readonly TimeSpan AvisoDeLeitura = TimeSpan.FromSeconds(8);
 
+    /// <summary>
+    /// Distância até as bordas. Precisa ser maior que a folga da sombra do aviso, senão a
+    /// janela dele invade a barra de tarefas ou o monitor do lado.
+    /// </summary>
     private const int EdgeMargin = 24;
     private const int StackGap = 8;
 
@@ -120,17 +124,24 @@ public sealed class ToastHost
         {
             // Sai o mais antigo que nao esta esperando nada. Derrubar um aviso no meio de
             // um envio deixava o link chegar sem ninguem para mostra-lo.
-            ToastWindow oldest = _visible.FirstOrDefault(t => !t.IsHeld) ?? _visible[0];
-            oldest.Dismiss();
-            _visible.Remove(oldest);
+            (_visible.FirstOrDefault(t => !t.IsHeld) ?? _visible[0]).Dismiss();
         }
 
-        var toast = new ToastWindow(item, TimeSpan.FromSeconds(Math.Clamp(capture.ToastSeconds, 1, 30)));
+        var toast = new ToastWindow(item, Lifetime, _settings.Current.Cloud.Enabled) { Near = near };
         toast.ActionChosen += (sender, action) => Handle((ToastWindow)sender!, action);
-        toast.Closed += (sender, _) =>
+        toast.Resized += (sender, _) => Restack(resized: (ToastWindow)sender!);
+
+        // Sai da pilha ao COMECAR a sair: os outros descem enquanto ele some, num movimento
+        // so. Esperar a janela fechar deixava um buraco por um instante.
+        toast.Leaving += (sender, _) =>
         {
             _visible.Remove((ToastWindow)sender!);
             Restack();
+        };
+
+        toast.Closed += (sender, _) =>
+        {
+            _visible.Remove((ToastWindow)sender!);
 
             // Último aviso fora da tela significa que o trabalho terminou e o programa
             // volta a dormir na bandeja. Uma captura de tela cheia deixa dezenas de
@@ -145,20 +156,24 @@ public sealed class ToastHost
             }
         };
 
-        // A posicao na pilha conta so os avisos do mesmo monitor: uma captura no monitor 2
-        // nao pode nascer no terceiro degrau porque ha dois avisos no monitor 1.
-        toast.Near = near;
-        IntPtr monitor = MonitorOf(near);
-        int slot = _visible.Count(t => MonitorOf(t.Near) == monitor);
-
-        _visible.Add(toast);
-        toast.ShowAt(SlotFor(near, slot, toast.MeasuredHeight));
-
+        // A mensagem vem antes de mostrar: ela quebra em duas linhas e muda a altura, e o
+        // aviso ja nasce no lugar certo.
         if (!copied)
         {
             toast.ShowNotCopied();
         }
+
+        _visible.Add(toast);
+
+        // Mostrada, a janela ainda esta invisivel: e aqui que ela descobre a propria altura,
+        // de que o lugar na pilha depende.
+        toast.Show();
+        Restack();
+        toast.Enter();
     }
+
+    /// <summary>Quanto um aviso comum fica na tela.</summary>
+    private TimeSpan Lifetime => TimeSpan.FromSeconds(Math.Clamp(_settings.Current.Capture.ToastSeconds, 1, 30));
 
     /// <summary>Mostra no aviso da captura o desfecho da nova tentativa de copiá-la.</summary>
     public void ShowCopyRetried(CaptureHistoryItem item, bool copied)
@@ -167,37 +182,8 @@ public sealed class ToastHost
 
         foreach (ToastWindow toast in _visible.Where(t => SameCapture(t.Item, item)))
         {
-            toast.ShowCopyRetried(copied, copied ? TimeSpan.FromSeconds(Math.Clamp(_settings.Current.Capture.ToastSeconds, 1, 30)) : AvisoDeLeitura);
+            toast.ShowCopyRetried(copied, copied ? Lifetime : AvisoDeLeitura);
         }
-    }
-
-    /// <summary>
-    /// Calcula onde o aviso de índice indicado fica, empilhando de baixo para cima.
-    /// </summary>
-    private static PixelRect SlotFor(PixelRect near, int index, double height)
-    {
-        IReadOnlyList<MonitorInfo> monitors = VirtualDesktop.Enumerate();
-        (int centerX, int centerY) = near.Center;
-        MonitorInfo? monitor = VirtualDesktop.NearestMonitor(monitors, centerX, centerY)
-                               ?? monitors.FirstOrDefault(m => m.IsPrimary);
-
-        PixelRect area = monitor?.WorkArea ?? VirtualDesktop.BoundingBox();
-
-        // A janela e medida em unidades independentes de dispositivo; o posicionamento e
-        // em pixels fisicos. Sem a multiplicacao pela escala, o aviso sairia com o
-        // tamanho errado num monitor com escala diferente de 100%.
-        double scaleX = monitor?.ScaleX ?? 1;
-        double scaleY = monitor?.ScaleY ?? 1;
-
-        int physicalWidth = (int)Math.Round(ToastWindow.WidthDip * scaleX);
-        int physicalHeight = (int)Math.Round(height * scaleY);
-        int margin = (int)Math.Round(EdgeMargin * scaleX);
-        int gap = (int)Math.Round(StackGap * scaleY);
-
-        int left = area.Right - physicalWidth - margin;
-        int top = area.Bottom - margin - ((physicalHeight + gap) * (index + 1));
-
-        return new PixelRect(left, top, physicalWidth, physicalHeight);
     }
 
     private static bool SameCapture(CaptureHistoryItem a, CaptureHistoryItem b)
@@ -205,32 +191,52 @@ public sealed class ToastHost
            || (a.Path is not null && string.Equals(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// Reorganiza as pilhas depois que um aviso some. Cada aviso fica no monitor da
-    /// própria captura: usar o lugar do aviso que fechou levava todos os outros para o
-    /// monitor dele.
+    /// Põe cada aviso no lugar dele, uma pilha por monitor. Cada um fica no monitor da
+    /// própria captura: uma captura no monitor 2 não pode nascer no terceiro degrau porque
+    /// há dois avisos no monitor 1.
     /// </summary>
-    private void Restack()
+    /// <param name="resized">
+    /// O aviso que acabou de mudar de altura. Esse vai direto para o lugar; os outros
+    /// deslizam.
+    /// </param>
+    private void Restack(ToastWindow? resized = null)
     {
-        var perMonitor = new Dictionary<IntPtr, int>();
+        IReadOnlyList<MonitorInfo> monitors = VirtualDesktop.Enumerate();
 
-        foreach (ToastWindow toast in _visible)
+        foreach (IGrouping<IntPtr, ToastWindow> pile in _visible.GroupBy(t => MonitorOf(t.Near, monitors)?.Handle ?? IntPtr.Zero))
         {
-            IntPtr monitor = MonitorOf(toast.Near);
-            int slot = perMonitor.GetValueOrDefault(monitor);
-            perMonitor[monitor] = slot + 1;
+            ToastWindow[] toasts = [.. pile];
+            MonitorInfo? monitor = MonitorOf(toasts[0].Near, monitors);
+            PixelRect area = monitor?.WorkArea ?? VirtualDesktop.BoundingBox();
 
-            toast.MoveTo(SlotFor(toast.Near, slot, toast.MeasuredHeight));
+            // A janela e medida em unidades independentes de dispositivo; o posicionamento e
+            // em pixels fisicos. Sem a multiplicacao pela escala, o aviso sairia no lugar
+            // errado num monitor com escala diferente de 100%.
+            double scaleX = monitor?.ScaleX ?? 1;
+            double scaleY = monitor?.ScaleY ?? 1;
+
+            IReadOnlyList<PixelRect> places = CornerStack.Arrange(
+                area,
+                margin: (int)Math.Round(EdgeMargin * scaleX),
+                gap: (int)Math.Round(StackGap * scaleY),
+                [.. toasts.Select(t => (
+                    Width: (int)Math.Round(ToastWindow.CardWidth * scaleX),
+                    Height: (int)Math.Round(t.CardHeight * scaleY)))]);
+
+            for (int i = 0; i < toasts.Length; i++)
+            {
+                toasts[i].Place(places[i], scaleX, scaleY, glide: toasts[i] != resized);
+            }
         }
     }
 
     /// <summary>O monitor em que fica o aviso de uma captura feita neste retângulo.</summary>
-    private static IntPtr MonitorOf(PixelRect near)
+    private static MonitorInfo? MonitorOf(PixelRect near, IReadOnlyList<MonitorInfo> monitors)
     {
         (int centerX, int centerY) = near.Center;
-        IReadOnlyList<MonitorInfo> monitors = VirtualDesktop.Enumerate();
 
-        return (VirtualDesktop.NearestMonitor(monitors, centerX, centerY)
-                ?? monitors.FirstOrDefault(m => m.IsPrimary))?.Handle ?? IntPtr.Zero;
+        return VirtualDesktop.NearestMonitor(monitors, centerX, centerY)
+               ?? monitors.FirstOrDefault(m => m.IsPrimary);
     }
 
     private void Handle(ToastWindow toast, ToastAction action)
@@ -263,13 +269,42 @@ public sealed class ToastHost
             return;
         }
 
+        if (action == ToastAction.OpenLink)
+        {
+            if (!ShellOpen.Url(toast.Link))
+            {
+                _log.Warning("Não consegui abrir o link no navegador");
+            }
+
+            return;
+        }
+
         if (item.Path is null)
         {
             toast.Dismiss();
             return;
         }
 
-        toast.Dismiss();
+        // Copiar o caminho responde no proprio botao, e sai em seguida.
+        if (action == ToastAction.CopyPath)
+        {
+            if (CopyPath(item.Path))
+            {
+                toast.ShowPathCopied();
+            }
+            else
+            {
+                toast.ShowFailure("Não consegui copiar o caminho: a área de transferência está ocupada");
+            }
+
+            return;
+        }
+
+        // Com um envio em andamento o aviso fica: e nele que o link vai aparecer.
+        if (!toast.IsHeld)
+        {
+            toast.Dismiss();
+        }
 
         switch (action)
         {
@@ -279,10 +314,6 @@ public sealed class ToastHost
 
             case ToastAction.Pin:
                 PinRequested?.Invoke(this, item);
-                break;
-
-            case ToastAction.CopyPath:
-                CopyPath(item.Path);
                 break;
 
             case ToastAction.Open:
@@ -342,7 +373,7 @@ public sealed class ToastHost
     {
         if (item.Path is null)
         {
-            toast.ShowCloudResult("Esta captura não chegou ao disco, então não há o que enviar.", false, AvisoDeLeitura);
+            toast.ShowCloudResult("Esta captura não chegou ao disco, então não há o que enviar.", null, AvisoDeLeitura);
             return;
         }
 
@@ -362,7 +393,7 @@ public sealed class ToastHost
             // A tarefa e disparada sem ninguem esperando por ela: uma excecao aqui
             // sumiria e deixaria o aviso parado em "Enviando" para sempre.
             _log.Error(excecao, "Falha inesperada no envio para a nuvem");
-            toast.ShowCloudResult("O envio falhou por um erro inesperado.", false, AvisoDeLeitura);
+            toast.ShowCloudResult("O envio falhou por um erro inesperado.", null, AvisoDeLeitura);
         }
         finally
         {
@@ -385,7 +416,7 @@ public sealed class ToastHost
                 CopiarTexto(jaEnviada.Url)
                     ? $"Link copiado de novo. {Restante(jaEnviada.ExpiresAt)}"
                     : "O link existe, mas não consegui copiá-lo: a área de transferência estava ocupada.",
-                true,
+                jaEnviada.Url,
                 AvisoDeLeitura);
             return;
         }
@@ -410,7 +441,7 @@ public sealed class ToastHost
         if (!resultado.Success || resultado.Link is null)
         {
             _log.Warning("Envio para a nuvem falhou: {Motivo}", resultado.Message);
-            toast.ShowCloudResult(resultado.Message, false, AvisoDeLeitura);
+            toast.ShowCloudResult(resultado.Message, null, AvisoDeLeitura);
             return;
         }
 
@@ -432,7 +463,7 @@ public sealed class ToastHost
                 : "Link criado, mas não consegui copiá-lo: a área de transferência estava ocupada.";
         }
 
-        toast.ShowCloudResult(mensagem, true, AvisoDeLeitura);
+        toast.ShowCloudResult(mensagem, resultado.Link.Url, AvisoDeLeitura);
     }
 
     /// <summary>Quanto falta para o link morrer, em frase curta.</summary>
@@ -450,11 +481,11 @@ public sealed class ToastHost
             _messageWindow.Handle,
             new ClipboardPayload(Image: null, Text: texto, FilePath: null));
 
-    private void CopyPath(string path)
+    private bool CopyPath(string path)
     {
         string text = PathTextFormatter.Format(path, _settings.Current.Clipboard);
-        _clipboard.Write(_messageWindow.Handle, new ClipboardPayload(Image: null, Text: text, FilePath: path));
-        _log.Debug("Caminho copiado a pedido do aviso");
+        bool copied = _clipboard.Write(_messageWindow.Handle, new ClipboardPayload(Image: null, Text: text, FilePath: path));
+        _log.Debug("Caminho copiado a pedido do aviso: {Copiou}", copied);
+        return copied;
     }
-
 }

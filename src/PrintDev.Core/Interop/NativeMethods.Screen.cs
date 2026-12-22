@@ -161,6 +161,9 @@ internal static partial class NativeMethods
     /// <summary>Janela de ferramenta: não aparece na barra de tarefas.</summary>
     internal const int WS_EX_TOOLWINDOW = 0x00000080;
 
+    /// <summary>Janela que recebe clique sem ficar ativa: o foco continua onde estava.</summary>
+    internal const int WS_EX_NOACTIVATE = 0x08000000;
+
     /// <summary>Janela transparente a cliques.</summary>
     internal const int WS_EX_TRANSPARENT = 0x00000020;
 
@@ -184,6 +187,9 @@ internal static partial class NativeMethods
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     internal static extern IntPtr GetWindowLongPtr(IntPtr window, int index);
 
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)]
+    internal static extern IntPtr SetWindowLongPtr(IntPtr window, int index, IntPtr value);
+
     /// <summary>Lê o estilo estendido. Envolve a versão de 64 bits.</summary>
     internal static int GetWindowLong(IntPtr window, int index)
         => (int)GetWindowLongPtr(window, index).ToInt64();
@@ -197,6 +203,7 @@ internal static partial class NativeMethods
     internal static readonly IntPtr HWND_TOPMOST = new(-1);
 
     internal const uint SWP_NOSIZE = 0x0001;
+    internal const uint SWP_NOZORDER = 0x0004;
     internal const uint SWP_NOACTIVATE = 0x0010;
     internal const uint SWP_SHOWWINDOW = 0x0040;
 

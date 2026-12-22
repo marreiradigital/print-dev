@@ -49,6 +49,47 @@ public static class WindowPlacement
             NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
 
     /// <summary>
+    /// Move a janela sem mexer na ordem das outras.
+    /// <para>
+    /// É a que serve para animar. <see cref="MoveTo"/> repõe a janela na frente de tudo a
+    /// cada chamada, e um aviso se ajeitando na pilha pulava por cima do seletor aberto.
+    /// </para>
+    /// </summary>
+    public static bool SlideTo(IntPtr window, int left, int top)
+        => window != IntPtr.Zero && NativeMethods.SetWindowPos(
+            window,
+            IntPtr.Zero,
+            left,
+            top,
+            0,
+            0,
+            NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+
+    /// <summary>
+    /// Faz a janela aceitar cliques sem nunca ficar ativa.
+    /// <para>
+    /// Mostrar sem ativar não basta: o primeiro clique num botão ativaria a janela e
+    /// tiraria o foco de onde a pessoa está digitando. Copiar o caminho pelo aviso e colar
+    /// no terminal exigia clicar de volta no terminal antes.
+    /// </para>
+    /// <para>
+    /// Marca também como janela de ferramenta, o que a tira da lista de janelas que o
+    /// seletor oferece para capturar.
+    /// </para>
+    /// </summary>
+    public static void NeverActivate(IntPtr window)
+    {
+        if (window == IntPtr.Zero)
+        {
+            return;
+        }
+
+        long style = NativeMethods.GetWindowLongPtr(window, NativeMethods.GWL_EXSTYLE).ToInt64();
+        style |= NativeMethods.WS_EX_NOACTIVATE | NativeMethods.WS_EX_TOOLWINDOW;
+        _ = NativeMethods.SetWindowLongPtr(window, NativeMethods.GWL_EXSTYLE, new IntPtr(style));
+    }
+
+    /// <summary>
     /// Traz a janela para o primeiro plano.
     /// <para>
     /// O Windows costuma recusar isso para evitar que programas roubem o foco, mas

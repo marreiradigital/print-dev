@@ -4,7 +4,7 @@ using System.IO;
 namespace PrintDev.Core.Runtime;
 
 /// <summary>
-/// Abre pastas e arquivos no shell do Windows.
+/// Abre pastas, arquivos e endereços no shell do Windows.
 /// </summary>
 public static class ShellOpen
 {
@@ -29,6 +29,19 @@ public static class ShellOpen
     /// </summary>
     public static bool File(string path)
         => !string.IsNullOrWhiteSpace(path) && System.IO.File.Exists(path) && Start(path);
+
+    /// <summary>
+    /// Abre um endereço da web no navegador padrão.
+    /// <para>
+    /// Só <c>http</c> e <c>https</c>. O shell executa qualquer coisa que receba, e o
+    /// endereço pode ter vindo de um serviço configurado à mão: um <c>file:</c> ali
+    /// abriria um programa.
+    /// </para>
+    /// </summary>
+    public static bool Url(string? address)
+        => Uri.TryCreate(address, UriKind.Absolute, out Uri? uri)
+           && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+           && Start(uri.AbsoluteUri);
 
     private static bool Start(string target)
     {

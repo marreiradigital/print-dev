@@ -216,3 +216,26 @@ se perdia (5 vezes no log entre 21 e 26/11/2026, sempre logo depois de um navega
 Print Dev em primeiro plano ler a área). A espera agora atende as mensagens **enviadas**
 (`PeekMessage` com `PM_QS_SENDMESSAGE`) e deixa as postadas na fila. Reproduzido com o
 `ClipboardWriter` real: antes, 3 de 3 capturas perdidas; depois, 3 de 3 publicadas em ~64 ms.
+
+## 11. Janela transparente só no aviso (0.1.7)
+
+`AllowsTransparency="True"` continua proibido no seletor, no painel, no editor e na captura fixada:
+em modo *layered* o WPF copia a janela inteira a cada quadro, e isso numa área de 3286×1080 derruba
+o arrasto da seleção. Os cantos arredondados dessas janelas vêm do compositor.
+
+O aviso é a exceção, e o motivo foi filmado quadro a quadro. Opaca, a janela **estourava inteira** na
+tela, um retângulo escuro de 470×134, e só o texto dentro dela podia surgir aos poucos. As
+alternativas, no mesmo teste (21/12/2026):
+
+| Como | Resultado |
+|---|---|
+| Janela opaca, conteúdo com esmaecimento (até a 0.1.6) | O retângulo aparece de uma vez |
+| Camada do sistema (`WS_EX_LAYERED` + `SetLayeredWindowAttributes`) por cima da janela opaca | O WPF não desenha: só a sombra aparece |
+| `AllowsTransparency` | O aviso inteiro surge e desliza |
+
+O custo, nesse tamanho, não existe: animando sem parar por 4 s, 13% de um núcleo, contra 19% da
+mesma janela opaca. O `ClearType` volta com `RenderOptions.ClearTypeHint`, porque o fundo do texto é
+opaco.
+
+A janela também leva `WS_EX_NOACTIVATE`. `ShowActivated="False"` só vale para a hora de mostrar: o
+primeiro clique num botão ainda ativava o aviso e tirava o foco do terminal.

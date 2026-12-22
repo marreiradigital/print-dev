@@ -173,14 +173,21 @@ miniatura, o nome do arquivo, as dimensões e as ações:
 
 | Ação | O que faz |
 |---|---|
-| **Copiar caminho** | Troca a área de transferência por só o caminho, em texto |
 | **Anotar** | Abre o editor de anotação |
+| **Fixar** | Deixa a captura na tela, por cima de tudo |
+| **Copiar caminho** | Troca a área de transferência por só o caminho, em texto, e confirma no próprio botão |
+| **Nuvem** | Publica a imagem e copia um link temporário ([detalhes](#enviar-para-a-nuvem)) |
 | **Desfazer** | Manda o arquivo para a **Lixeira** e tira do histórico |
+| **X**, ou botão direito | Fecha o aviso na hora |
 | Clicar na miniatura | Abre a imagem |
 | **Arrastar a miniatura** | Solta o arquivo onde você largar: upload de um issue, chat no navegador, pasta do Explorer |
 
-Passar o mouse por cima segura o aviso: quem foi ler o nome do arquivo não pode vê-lo
-fugir no meio da leitura. Botão direito dispensa na hora.
+A barra fina embaixo mostra quanto falta para o aviso sair. Passar o mouse por cima o
+segura, e a barra enche de novo: quem foi ler o nome do arquivo não pode vê-lo fugir no
+meio da leitura.
+
+Clicar no aviso **não tira o foco** de onde você está digitando: dá para clicar em
+**Copiar caminho** e colar no terminal em seguida, sem clicar nele antes.
 
 ### Capturei sem querer
 
@@ -204,8 +211,9 @@ arrependimento você pode ter copiado outra coisa — ou feito outra captura —
 isso seria um estrago maior que o desfeito. Sem a limpeza, o caminho de um arquivo que agora está na Lixeira
 continuaria colável.
 
-Se desfazer falhar, o aviso **fica na tela com o motivo escrito**, em vermelho, e para de
-contar o tempo. Ação que falha em silêncio é pior que ação que não existe.
+Se desfazer falhar, o aviso **fica na tela com o motivo escrito** e para de contar o tempo.
+As outras ações continuam valendo, porque a captura está no mesmo lugar. Ação que falha em
+silêncio é pior que ação que não existe.
 
 É uma janela própria, e não o balão do Windows — que é feio, chega atrasado, some sem
 aviso, pode estar desligado por política de grupo e não aceitaria essas ações.

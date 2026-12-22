@@ -48,6 +48,18 @@ registra cada decisão: `Caminho entregue a <processo>` ou `Caminho não entregu
 | Histórico do `Win+V` | **A miniatura**, nunca o caminho |
 | Colar num terminal e, em seguida, no WhatsApp Web | Caminho no terminal, **imagem** no WhatsApp |
 
+### O aviso
+
+- [ ] O **X** fecha em qualquer estado: normal, perguntando do envio, enviando, com falha.
+- [ ] Clicar em **Copiar caminho** com o cursor num terminal e colar em seguida, sem clicar
+      no terminal: o caminho sai, porque o aviso não tomou o foco.
+- [ ] Mouse por cima: a barra de tempo enche e para. Tirar o mouse: a contagem recomeça.
+- [ ] Três capturas seguidas: os avisos se empilham sem se sobrepor. Fechar o de baixo: os
+      outros descem deslizando.
+- [ ] Capturas em monitores diferentes: cada aviso no monitor da própria captura.
+- [ ] Com o painel aberto na página **Nuvem**, desligar o botão de enviar: o próximo aviso vem
+      sem ele.
+
 ### Arrastar a miniatura do aviso
 
 - [ ] Para uma pasta do Explorador: o arquivo é copiado para lá.
@@ -144,7 +156,7 @@ que o .NET não deixa capturar e não deixa rastro no log. Marque com atenção.
       tem de sobreviver**. Desfazer só limpa a área de transferência se o conteúdo ainda
       for nosso.
 - [ ] Desfazer com o arquivo aberto em outro programa: o aviso **fica na tela** com o
-      motivo escrito em vermelho, em vez de sumir fingindo sucesso.
+      motivo escrito, em vez de sumir fingindo sucesso, e o X o fecha.
 - [ ] `Ctrl+Alt+Z` sem nenhuma captura na sessão: nada acontece, e o log diz por quê.
 - [ ] Desfazer uma captura que **não chegou ao disco** (pasta sem permissão de escrita):
       sai do histórico e limpa a área de transferência mesmo assim.
