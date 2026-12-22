@@ -282,7 +282,7 @@ parecer mais um ícone na fila.
 **Fixar na tela** deixa a captura flutuando sempre por cima. Arraste para mover, roda
 amplia, **`Ctrl`+roda dá transparência** — com a captura semitransparente por cima do que
 está sendo feito, a diferença entre os dois salta aos olhos. `Ctrl+0` volta ao tamanho e à
-opacidade originais; `Esc` ou botão direito fecha.
+opacidade originais; `Esc`, o botão direito ou o X que aparece com o mouse em cima fecham.
 
 **Conta-gotas** (`Ctrl+Alt+P`) congela a tela e mostra só a lupa — **sem véu**, porque
 escurecer a tela falsearia justamente a cor que se está medindo. Clique copia no formato

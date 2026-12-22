@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using PrintDev.Core.Capture;
 using PrintDev.Core.Runtime;
 using PrintDev.Core.Screens;
+using PrintDev.Theme;
 
 namespace PrintDev.Pin;
 
@@ -21,9 +22,14 @@ public partial class PinnedWindow : Window
     /// <summary>Espessura da moldura, em unidades do WPF; igual à do XAML.</summary>
     private const double FrameThickness = 2;
 
-    /// <summary>A dica só aparece se couber na imagem sem alargar a janela.</summary>
-    private const double HintMinWidth = 380;
-    private const double HintMinHeight = 90;
+    /// <summary>
+    /// O espaço que a dica ocupa, medido. Ela só aparece se couber na imagem: alargando a
+    /// janela, a captura abria com faixas dos lados e fora do lugar de onde saiu.
+    /// </summary>
+    private readonly Size _hintRoom;
+
+    /// <summary>Menor que isto, o X taparia boa parte da imagem. Esc e o botão direito fecham.</summary>
+    private const double CloseMinSide = 72;
 
     private readonly int _imageWidth;
     private readonly int _imageHeight;
@@ -48,6 +54,9 @@ public partial class PinnedWindow : Window
 
         InitializeComponent();
 
+        Hint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        _hintRoom = Hint.DesiredSize;
+
         Picture.Source = image.ToBitmapSource();
         ApplyScale();
 
@@ -59,6 +68,21 @@ public partial class PinnedWindow : Window
         };
 
         Loaded += (_, _) => _hintTimer.Start();
+        CloseButton.Click += (_, _) => Close();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseEnter(MouseEventArgs e)
+    {
+        base.OnMouseEnter(e);
+        Motion.Animate(CloseFrame, OpacityProperty, 1, Motion.Quick);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        Motion.Animate(CloseFrame, OpacityProperty, 0, Motion.Exit);
     }
 
     /// <inheritdoc/>
@@ -169,10 +193,14 @@ public partial class PinnedWindow : Window
         Picture.Height = Math.Max(32 / _dpi, _imageHeight * _scale / _dpi);
 
         // Recorte pequeno: a dica alargaria a janela para além da imagem.
-        if (Picture.Width < HintMinWidth || Picture.Height < HintMinHeight)
+        if (Picture.Width < _hintRoom.Width || Picture.Height < _hintRoom.Height * 2)
         {
             Hint.Visibility = Visibility.Collapsed;
         }
+
+        CloseFrame.Visibility = Picture.Width < CloseMinSide || Picture.Height < CloseMinSide
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 
     /// <inheritdoc/>
