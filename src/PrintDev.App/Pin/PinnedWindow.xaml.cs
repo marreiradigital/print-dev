@@ -126,7 +126,10 @@ public partial class PinnedWindow : Window
             return;
         }
 
-        int frame = (int)Math.Round(FrameThickness * _dpi);
+        // A escala do monitor PARA ONDE a janela vai. Neste ponto ela ainda esta no que o
+        // Windows escolheu ao cria-la, e com escalas diferentes a imagem caia um pixel fora.
+        double scale = VirtualDesktop.MonitorAt(VirtualDesktop.Enumerate(), origin.Left, origin.Top)?.ScaleX ?? _dpi;
+        int frame = (int)Math.Round(FrameThickness * scale);
         WindowPlacement.MoveTo(new WindowInteropHelper(this).Handle, origin.Left - frame, origin.Top - frame);
     }
 
