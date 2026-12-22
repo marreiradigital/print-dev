@@ -737,7 +737,7 @@ nesses tamanhos ficam só os quatro colchetes, mais grossos.
 
 | | |
 |---|---|
-| Arranque até ficar pronto | ~550 ms |
+| Arranque até ficar pronto | ~700 ms; perto de 1 s na primeira vez depois de ligar o PC |
 | Memória física parado na bandeja | **~10–25 MB** |
 | Pico com o seletor aberto e a lupa em movimento (dois monitores) | ~170 MB |
 | Memória reservada depois de dezenas de capturas | **~140 MB, estável** — não cresce com o uso |
