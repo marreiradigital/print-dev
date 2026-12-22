@@ -6,6 +6,8 @@ namespace PrintDev.Tests.Storage;
 
 public sealed class LastRegionStoreTests : IDisposable
 {
+    private static readonly RememberedRegion Some = new(new PixelRect(1, 2, 3, 4), [new PixelRect(0, 0, 1920, 1080)]);
+
     private readonly string _root = Directory.CreateTempSubdirectory("printdev-regiao-").FullName;
     private readonly AppPaths _paths;
 
@@ -14,32 +16,40 @@ public sealed class LastRegionStoreTests : IDisposable
     [Fact]
     public void Sobrevive_a_uma_nova_execucao()
     {
-        var region = new PixelRect(-1366, 40, 620, 380);
+        var area = new PixelRect(-1366, 40, 620, 380);
+        PixelRect[] monitors = [new(-1366, 0, 1366, 768), new(0, 0, 1920, 1080)];
 
-        Store().Write(region);
+        Store().Write(new RememberedRegion(area, monitors));
+        RememberedRegion? read = Store().Read();
 
-        Assert.Equal(region, Store().Read());
+        Assert.NotNull(read);
+        Assert.Equal(area, read.Area);
+        Assert.Equal(monitors, read.Monitors);
     }
 
     [Fact]
-    public void A_regiao_vazia_apaga_a_guardada()
+    public void Nenhuma_regiao_apaga_a_guardada()
     {
-        Store().Write(new PixelRect(1, 2, 3, 4));
-        Store().Write(PixelRect.Empty);
+        Store().Write(Some);
+        Store().Write(null);
 
-        Assert.True(Store().Read().IsEmpty);
+        Assert.Null(Store().Read());
         Assert.Empty(Directory.EnumerateFiles(_root, "*.json", SearchOption.AllDirectories));
     }
 
-    [Fact]
-    public void Arquivo_ausente_ou_estragado_e_so_falta_de_atalho()
+    [Theory]
+    [InlineData("{ meio arquivo")]
+    [InlineData("{}")]
+    [InlineData("null")]
+    [InlineData("""{"esquerda":1,"topo":2,"largura":3,"altura":4}""")]
+    public void Arquivo_ausente_ou_estragado_e_o_mesmo_que_nenhuma(string content)
     {
-        Assert.True(Store().Read().IsEmpty);
+        Assert.Null(Store().Read());
 
-        Store().Write(new PixelRect(1, 2, 3, 4));
-        File.WriteAllText(Directory.EnumerateFiles(_root, "*.json", SearchOption.AllDirectories).Single(), "{ meio arquivo");
+        Store().Write(Some);
+        File.WriteAllText(Directory.EnumerateFiles(_root, "*.json", SearchOption.AllDirectories).Single(), content);
 
-        Assert.True(Store().Read().IsEmpty);
+        Assert.Null(Store().Read());
     }
 
     public void Dispose() => Directory.Delete(_root, recursive: true);

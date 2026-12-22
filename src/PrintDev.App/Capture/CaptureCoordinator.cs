@@ -43,7 +43,7 @@ public sealed class CaptureCoordinator
     private readonly ILogger _log;
 
     private LastCapture? _last;
-    private PixelRect _lastRegion;
+    private RememberedRegion? _lastRegion;
 
     /// <summary>
     /// O que se guarda da captura mais recente, para os atalhos de colagem forçada e de
@@ -237,8 +237,9 @@ public sealed class CaptureCoordinator
         RememberRegion(PixelRect.Empty);
     }
 
-    private void RememberRegion(PixelRect region)
+    private void RememberRegion(PixelRect area)
     {
+        RememberedRegion? region = area.IsEmpty ? null : RememberedRegion.Of(area, VirtualDesktop.Enumerate());
         _lastRegion = region;
 
         // Fora da thread de interface: e um arquivo minusculo, mas a captura nao espera nem
@@ -330,24 +331,24 @@ public sealed class CaptureCoordinator
     /// uma compilação, um contador. Sem isso, cada repetição obriga a mirar o retângulo
     /// de novo, e ele nunca sai igual.
     /// </para>
+    /// <para>
+    /// Sem o que repetir, abre o seletor: a área escolhida nele já serve para a próxima.
+    /// Acontece na primeira vez, e quando o monitor em que a área estava saiu do lugar —
+    /// tirar o notebook da base basta. Capturar as mesmas coordenadas pegaria outra tela.
+    /// </para>
     /// </summary>
     private CaptureResult? RepeatLastRegion(ActiveWindowInfo active)
     {
-        if (_lastRegion.IsEmpty)
+        if (_lastRegion is { } last && last.StillFits(VirtualDesktop.Enumerate()))
         {
-            _log.Information("Ainda não há região para repetir.");
-            return null;
+            return Guarded(() => GdiScreenCapture.CaptureRect(last.Area, IncludeCursor), "repetida", active);
         }
 
-        PixelRect region = _lastRegion.Intersect(VirtualDesktop.BoundingBox());
-        if (region.IsEmpty)
-        {
-            // Acontece de verdade: o monitor onde a regiao estava foi desconectado.
-            _log.Warning("A última região não existe mais na área visível.");
-            return null;
-        }
-
-        return Guarded(() => GdiScreenCapture.CaptureRect(region, IncludeCursor), "repetida", active);
+        _log.Information(
+            "Sem região para repetir ({Motivo}); abrindo o seletor",
+            _lastRegion is null ? "nenhuma ainda" : "os monitores mudaram");
+        _ = SelectRegionAsync(active);
+        return null;
     }
 
     /// <summary>Abre o conta-gotas e copia a cor escolhida.</summary>

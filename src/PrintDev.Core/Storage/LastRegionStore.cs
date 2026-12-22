@@ -31,40 +31,43 @@ public sealed class LastRegionStore
         _log = log.ForContext<LastRegionStore>();
     }
 
-    /// <summary>Lê a região. Arquivo ausente ou ilegível devolve a vazia: é só um atalho.</summary>
-    public PixelRect Read()
+    /// <summary>Lê a região. Arquivo ausente ou ilegível é o mesmo que não ter nenhuma.</summary>
+    public RememberedRegion? Read()
     {
         try
         {
             lock (_gate)
             {
-                return File.Exists(_file) && JsonSerializer.Deserialize<Stored>(File.ReadAllText(_file)) is { } stored
-                    ? new PixelRect(stored.Left, stored.Top, stored.Width, stored.Height)
-                    : PixelRect.Empty;
+                return File.Exists(_file)
+                    && JsonSerializer.Deserialize<Stored>(File.ReadAllText(_file)) is { Area: { } area, Monitors: { } monitors }
+                    ? new RememberedRegion(area.ToRect(), [.. monitors.Select(m => m.ToRect())])
+                    : null;
             }
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
             _log.Debug(exception, "Última região ilegível; começando sem ela");
-            return PixelRect.Empty;
+            return null;
         }
     }
 
-    /// <summary>Grava a região. A vazia apaga o que estava guardado.</summary>
-    public void Write(PixelRect region)
+    /// <summary>Grava a região. Nenhuma apaga o que estava guardado.</summary>
+    public void Write(RememberedRegion? region)
     {
         try
         {
             lock (_gate)
             {
-                if (region.IsEmpty)
+                if (region is null)
                 {
                     File.Delete(_file);
                     return;
                 }
 
                 Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
-                File.WriteAllText(_file, JsonSerializer.Serialize(new Stored(region.Left, region.Top, region.Width, region.Height)));
+                File.WriteAllText(
+                    _file,
+                    JsonSerializer.Serialize(new Stored(Box.Of(region.Area), [.. region.Monitors.Select(Box.Of)])));
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -74,8 +77,17 @@ public sealed class LastRegionStore
     }
 
     private sealed record Stored(
+        [property: JsonPropertyName("area")] Box? Area,
+        [property: JsonPropertyName("monitores")] Box[]? Monitors);
+
+    private sealed record Box(
         [property: JsonPropertyName("esquerda")] int Left,
         [property: JsonPropertyName("topo")] int Top,
         [property: JsonPropertyName("largura")] int Width,
-        [property: JsonPropertyName("altura")] int Height);
+        [property: JsonPropertyName("altura")] int Height)
+    {
+        public static Box Of(PixelRect rect) => new(rect.Left, rect.Top, rect.Width, rect.Height);
+
+        public PixelRect ToRect() => new(Left, Top, Width, Height);
+    }
 }

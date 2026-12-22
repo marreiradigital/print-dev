@@ -105,6 +105,11 @@ pelo próprio Windows.
 
 ---
 
+- [ ] `Ctrl+Shift+PrtSc` repete a última região, também depois de reiniciar o programa. Sem
+      região nenhuma, ou depois de desligar o monitor em que ela estava, abre o seletor.
+
+---
+
 ## 3. Atalhos
 
 - [ ] `PrtSc` abre o seletor.

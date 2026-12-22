@@ -302,7 +302,9 @@ escolhido: `#ec008c`, `rgb(236, 0, 140)`, `hsl(324, 100%, 46%)` ou `0xEC008C`.
 
 **Repetir a última região** (`Ctrl+Shift+PrtSc`) captura de novo o mesmo retângulo. Serve
 para acompanhar algo que muda dentro da mesma área — um erro no terminal, uma compilação,
-um contador. Sem isso, cada repetição obriga a mirar de novo e nunca sai igual.
+um contador. Sem isso, cada repetição obriga a mirar de novo e nunca sai igual. Continua
+valendo depois de reiniciar. Se ainda não houver região, ou se o monitor dela tiver mudado de
+lugar, a tecla abre o seletor.
 
 ## Reconhecer texto (OCR)
 
