@@ -29,6 +29,10 @@ public sealed class SelectionState : INotifyPropertyChanged
     private bool _pickingColor;
     private bool _adjusting;
     private bool _actionsAllowed;
+    private bool _cloudAllowed = true;
+    private double _veilOpacity = 0.55;
+    private bool _showCrosshair = true;
+    private bool _showDimensions = true;
 
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -92,6 +96,27 @@ public sealed class SelectionState : INotifyPropertyChanged
         set => Set(ref _showMagnifier, value);
     }
 
+    /// <summary>Quanto a tela escurece em volta da seleção, de zero a um.</summary>
+    public double VeilOpacity
+    {
+        get => _veilOpacity;
+        set => Set(ref _veilOpacity, Math.Clamp(value, 0, 0.95));
+    }
+
+    /// <summary>Se as linhas-guia de ponta a ponta aparecem enquanto a pessoa mira.</summary>
+    public bool ShowCrosshair
+    {
+        get => _showCrosshair;
+        set => Set(ref _showCrosshair, value);
+    }
+
+    /// <summary>Se o selo com largura e altura acompanha a seleção.</summary>
+    public bool ShowDimensions
+    {
+        get => _showDimensions;
+        set => Set(ref _showDimensions, value);
+    }
+
     /// <summary>
     /// Modo conta-gotas: sem véu e sem seleção, só a lupa. O véu falsearia justamente o
     /// que se está tentando medir — a cor real do pixel.
@@ -120,6 +145,13 @@ public sealed class SelectionState : INotifyPropertyChanged
     {
         get => _actionsAllowed;
         set => Set(ref _actionsAllowed, value);
+    }
+
+    /// <summary>Se a barra de ações oferece o envio para a nuvem.</summary>
+    public bool CloudAllowed
+    {
+        get => _cloudAllowed;
+        set => Set(ref _cloudAllowed, value);
     }
 
     /// <summary>A barra de ações está na tela agora.</summary>

@@ -152,6 +152,10 @@ com alças e uma barra de ações junto dela:
 A lupa mostra a grade de pixels, marca a célula exata sob o cursor e lê a cor em HEX
 junto com a coordenada.
 
+Quanto a tela escurece, as linhas-guia, o selo com as dimensões e o **ponteiro do mouse na
+imagem** são escolhas suas, em **Configurações → Captura**. O ponteiro nunca entra no
+reconhecimento de texto, onde viraria letra, nem no conta-gotas, onde taparia a cor.
+
 ### Por que uma janela por monitor
 
 Uma única janela cobrindo tudo teria dois problemas insolúveis: seria escalada pelo fator

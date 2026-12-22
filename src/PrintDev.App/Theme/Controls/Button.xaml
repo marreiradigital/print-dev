@@ -196,6 +196,113 @@
     </Style>
 
     <!--
+        Uma escolha entre varias numa barra: os modos do seletor, as ferramentas do editor.
+        E um RadioButton porque e isso que ele e - o leitor de tela diz "2 de 4", e o grupo
+        cuida sozinho de desmarcar a anterior. Icone, rotulo ou os dois.
+    -->
+    <Style x:Key="Button.Choice" TargetType="RadioButton">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinWidth" Value="32" />
+        <Setter Property="Padding" Value="10,0,12,0" />
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Ring" Margin="-2" CornerRadius="8" Opacity="0"
+                                BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}" />
+                        <Border x:Name="State" CornerRadius="{DynamicResource Radius.SM}" Opacity="0"
+                                Background="{DynamicResource Brush.Surface.Hover}" />
+                        <Border x:Name="Chosen" CornerRadius="{DynamicResource Radius.SM}" Opacity="0"
+                                Background="{DynamicResource Brush.Accent.Subtle}" />
+
+                        <ui:Stack Orientation="Horizontal"
+                                  Spacing="{StaticResource Gap.IconToText}"
+                                  Margin="{TemplateBinding Padding}"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center">
+                            <ui:Icon x:Name="Glyph"
+                                     Data="{TemplateBinding ui:Chrome.Icon}"
+                                     Size="{TemplateBinding ui:Chrome.IconSize}"
+                                     VerticalAlignment="Center" />
+                            <ContentPresenter x:Name="Label" VerticalAlignment="Center" />
+                        </ui:Stack>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ui:Chrome.Icon" Value="{x:Null}">
+                            <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="State"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.09" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="State"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.14" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+                        </Trigger>
+
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Chosen"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Chosen"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                        </Trigger>
+
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
         Perigo: SEMPRE em contorno, nunca preenchido.
 
         Dois motivos. Nao competir com o botao primario magenta, e nao depender de cor

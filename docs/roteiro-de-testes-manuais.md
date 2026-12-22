@@ -57,8 +57,8 @@ registra cada decisão: `Caminho entregue a <processo>` ou `Caminho não entregu
 - [ ] Três capturas seguidas: os avisos se empilham sem se sobrepor. Fechar o de baixo: os
       outros descem deslizando.
 - [ ] Capturas em monitores diferentes: cada aviso no monitor da própria captura.
-- [ ] Com o painel aberto na página **Nuvem**, desligar o botão de enviar: o próximo aviso vem
-      sem ele.
+- [ ] Com o painel aberto na página **Nuvem**, desligar o botão de enviar: ele some do próximo
+      aviso e da barra do seletor (`Shift` ao soltar), e a tecla `N` deixa de enviar.
 
 ### Arrastar a miniatura do aviso
 
@@ -108,6 +108,12 @@ pelo próprio Windows.
 ## 3. Atalhos
 
 - [ ] `PrtSc` abre o seletor.
+- [ ] **Configurações → Captura**: escurecimento em 0% e em 90%, linhas-guia e dimensões
+      desligadas. Cada um muda o seletor na abertura seguinte.
+- [ ] Com **Incluir o cursor do mouse** ligado: o ponteiro sai no recorte, na tela inteira e
+      na janela ativa, na posição certa também no segundo monitor. Em `Ctrl+Alt+T` ele não
+      aparece no texto reconhecido.
+- [ ] A barra de modos some enquanto se arrasta e volta ao soltar com `Shift`.
 - [ ] Com outro capturador rodando (Lightshot, ShareX, Greenshot): o log **nomeia** o
       programa em vez de dizer só que falhou.
 - [ ] Fechar o concorrente sem reiniciar o Print Dev: em até 30 segundos o atalho é

@@ -1,71 +1,57 @@
 ﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using PrintDev.Core.Capture;
 using PrintDev.Core.Screens;
+using PrintDev.Theme;
 
 namespace PrintDev.Overlay;
 
 /// <summary>
 /// Desenha tudo que o seletor mostra por cima da tela congelada: o véu, a moldura da
-/// seleção, as alças, o badge de dimensões, a mira e a lupa.
+/// seleção, as alças, o selo de dimensões, a mira e a lupa.
 /// <para>
 /// É um elemento com desenho próprio, e não uma árvore de formas do WPF, porque tudo
 /// aqui é redesenhado a cada movimento do mouse sobre uma área que pode passar de três
 /// milhões de pixels. Uma passada de <see cref="DrawingContext"/> é ordens de grandeza
 /// mais barata do que atualizar dezenas de objetos com vínculo de dados.
 /// </para>
+/// <para>
+/// O que anda com o mouse fica em visuais separados do véu. O WPF repinta o retângulo
+/// inteiro de um visual que mudou, e com tudo junto cada pixel que a mira andava repintava
+/// a tela inteira — nos dois monitores, inclusive no que não tinha nada para mostrar.
+/// </para>
 /// </summary>
 public sealed class SelectionLayer : FrameworkElement
 {
-    /// <summary>Tamanho da lupa, em unidades independentes de dispositivo.</summary>
-    private const double MagnifierSize = 148;
-
-    /// <summary>
-    /// Altura do rodape da lupa. Duas linhas: o HEX com a amostra de cor em cima, e as
-    /// coordenadas embaixo.
-    /// <para>
-    /// Comecou como uma linha so, com o HEX a esquerda e as coordenadas a direita, e os
-    /// dois se sobrepunham em qualquer valor de seis digitos. Empilhar e mais honesto do
-    /// que ficar apertando fonte ate caber.
-    /// </para>
-    /// </summary>
-    private const double MagnifierFooter = 44;
-
-    /// <summary>Distância entre o cursor e a lupa.</summary>
-    private const double MagnifierGap = 24;
-
-    /// <summary>Grade de pixels só aparece a partir desta ampliação.</summary>
-    private const int GridFromZoom = 6;
-
     /// <summary>Lado das alças quadradas.</summary>
     private const double HandleSize = 8;
 
     /// <summary>Braço dos colchetes de canto — o elemento-assinatura do produto.</summary>
     private const double BracketArm = 12;
 
-    /// <summary>
-    /// Cor da lupa onde não há tela — o canto do monitor, o buraco entre dois monitores.
-    /// É o fundo do próprio quadro da lupa, para a área vazia ler como "nada aqui".
-    /// </summary>
-    private const uint LoupeOutside = 0xFF0A0A0C;
-
     private readonly MonitorInfo _monitor;
     private readonly FrozenScreen _frozen;
     private readonly SelectionState _state;
     private readonly Func<PixelRect, IntPtr> _anchorMonitor;
 
-    /// <summary>
-    /// O bitmap da lupa, reaproveitado entre os quadros. Criar um recorte novo a cada
-    /// movimento do mouse fazia o WPF subir uma textura nova por quadro e deixar todas
-    /// para o coletor; este é atualizado no lugar.
-    /// </summary>
-    private WriteableBitmap? _loupe;
-    private byte[] _loupePixels = [];
-    private (int X, int Y, int Side) _loupeAt = (int.MinValue, int.MinValue, 0);
+    private readonly VisualCollection _visuals;
+    private readonly SharpVisual _area = new();
+    private readonly SharpVisual _lineAcross = new();
+    private readonly SharpVisual _lineDown = new();
+    private readonly PixelLoupe _loupe;
 
-    private readonly Brush _veil;
+    /// <summary>O que está desenhado agora. Igual ao que o estado pede, não há o que fazer.</summary>
+    private Scene _drawn;
+    private Size _drawnSize;
+
+    /// <summary>
+    /// O véu é PRETO PURO, jamais tingido. A pessoa está julgando cor na tela capturada, e um
+    /// véu colorido corromperia a percepção dela. Não é congelado porque a opacidade dele é
+    /// animada: a tela escurece aos poucos em vez de piscar.
+    /// </summary>
+    private readonly SolidColorBrush _veil = new(Colors.Black) { Opacity = 0 };
+
     private readonly Brush _sandwichOuter;
     private readonly Brush _sandwichInner;
     private readonly Brush _accent;
@@ -76,7 +62,6 @@ public sealed class SelectionLayer : FrameworkElement
     private readonly Pen _innerPen;
     private readonly Pen _handlePen;
     private readonly Pen _crosshairPen;
-    private readonly Pen _gridPen;
     private readonly Pen _bracketPen;
     private readonly Typeface _mono;
 
@@ -94,6 +79,10 @@ public sealed class SelectionLayer : FrameworkElement
         SelectionState state,
         Func<PixelRect, IntPtr> anchorMonitor)
     {
+        // Antes de qualquer outra coisa: mudar uma propriedade herdada, como a de baixo, ja
+        // pergunta ao elemento quantos filhos ele tem.
+        _visuals = new VisualCollection(this);
+
         _monitor = monitor;
         _frozen = frozen;
         _state = state;
@@ -101,12 +90,6 @@ public sealed class SelectionLayer : FrameworkElement
 
         IsHitTestVisible = false;
 
-        // A lupa precisa mostrar o pixel como ele e, quadrado e sem suavizacao - o
-        // objetivo dela e justamente inspecionar pixel a pixel.
-        RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
-        RenderOptions.SetEdgeMode(this, EdgeMode.Aliased);
-
-        _veil = Resolve("Brush.Veil", Color.FromArgb(0x8C, 0, 0, 0));
         _sandwichOuter = Resolve("Brush.Sandwich.Outer", Color.FromArgb(0x8C, 0x0A, 0x0A, 0x0C));
         _sandwichInner = Resolve("Brush.Sandwich.Inner", Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF));
         _accent = Resolve("Brush.Accent", Color.FromRgb(0xEC, 0x00, 0x8C));
@@ -120,7 +103,6 @@ public sealed class SelectionLayer : FrameworkElement
         _innerPen = FrozenPen(_sandwichInner, 1);
         _handlePen = FrozenPen(new SolidColorBrush(Color.FromArgb(0x99, 0x0A, 0x0A, 0x0C)), 1);
         _crosshairPen = FrozenPen(new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF)), 1);
-        _gridPen = FrozenPen(new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF)), 1);
 
         _bracketPen = new Pen(_sandwichInner, 3) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
         _bracketPen.Freeze();
@@ -131,8 +113,21 @@ public sealed class SelectionLayer : FrameworkElement
             FontWeights.Medium,
             FontStretches.Normal);
 
+        _loupe = new PixelLoupe(_badgeBackground, _badgeText, _outerPen, _accentPen, _handlePen, _mono);
+        _visuals.Add(_area);
+        _visuals.Add(_lineAcross);
+        _visuals.Add(_lineDown);
+        _visuals.Add(_loupe);
+
         _state.VisualChanged += OnVisualChanged;
+        Loaded += (_, _) => Motion.Animate(_veil, Brush.OpacityProperty, _state.VeilOpacity, Motion.Quick);
     }
+
+    /// <inheritdoc/>
+    protected override int VisualChildrenCount => _visuals.Count;
+
+    /// <inheritdoc/>
+    protected override Visual GetVisualChild(int index) => _visuals[index];
 
     /// <summary>
     /// Solta o estado compartilhado. <b>Obrigatório ao fechar o seletor.</b>
@@ -147,7 +142,7 @@ public sealed class SelectionLayer : FrameworkElement
     public void Detach() => _state.VisualChanged -= OnVisualChanged;
 
     /// <summary>
-    /// Redesenha quando o estado muda.
+    /// Pede um redesenho quando o que este monitor mostra mudou.
     /// <para>
     /// Direto, e não por <c>BeginInvoke</c>: o estado só muda na thread de interface, e o
     /// WPF já junta várias invalidações num quadro só. Enfileirar adiava o desenho para
@@ -156,75 +151,171 @@ public sealed class SelectionLayer : FrameworkElement
     /// </summary>
     private void OnVisualChanged(object? sender, EventArgs e)
     {
-        if (Dispatcher.CheckAccess())
-        {
-            InvalidateVisual();
-        }
-        else
+        if (!Dispatcher.CheckAccess())
         {
             Dispatcher.BeginInvoke(InvalidateVisual);
         }
+        else if (Describe() != _drawn)
+        {
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>Tudo que decide o desenho deste monitor, e nada além disso.</summary>
+    /// <param name="Hole">O pedaço da seleção que cai neste monitor.</param>
+    /// <param name="Badge">A seleção inteira, quando é este monitor que mostra o selo.</param>
+    /// <param name="Handles">Se as alças aparecem.</param>
+    /// <param name="Veiled">Se há véu. No conta-gotas não: escurecer mudaria a cor medida.</param>
+    /// <param name="Pointer">Onde está o cursor, se este monitor mostra a mira ou a lupa.</param>
+    /// <param name="Lines">Se as linhas-guia aparecem.</param>
+    /// <param name="Zoom">A ampliação da lupa. Zero sem lupa.</param>
+    private readonly record struct Scene(
+        PixelRect Hole,
+        PixelRect Badge,
+        bool Handles,
+        bool Veiled,
+        (int X, int Y) Pointer,
+        bool Lines,
+        int Zoom);
+
+    private Scene Describe()
+    {
+        bool here = CursorIsHere();
+
+        if (_state.PickingColor)
+        {
+            return new Scene(PixelRect.Empty, PixelRect.Empty, false, false,
+                Pointer: here ? _state.Cursor : default, here && _state.ShowCrosshair, here ? _state.MagnifierZoom : 0);
+        }
+
+        // O retangulo inteiro, que e o que sera capturado, e o pedaco dele que cai neste
+        // monitor, que e o que esta camada desenha.
+        PixelRect whole = _state.Effective;
+        PixelRect hole = whole.Intersect(_monitor.Bounds);
+
+        // Com a barra de acoes na tela, as dimensoes vao dentro dela: o selo ficaria
+        // exatamente no mesmo lugar. E so um monitor desenha o selo, com o tamanho do
+        // recorte inteiro - o mesmo que a barra de acoes mostra e que o arquivo vai ter.
+        bool badge = !hole.IsEmpty && _state.ShowDimensions && !_state.ShowsActionBar && OwnsBadge(whole);
+        bool lines = here && hole.IsEmpty && _state.ShowCrosshair;
+        bool loupe = here && _state.ShowMagnifier && !_state.HasSelection;
+
+        return new Scene(
+            hole,
+            badge ? whole : PixelRect.Empty,
+            Handles: !hole.IsEmpty && !_state.IsDragging && _state.HasSelection,
+            Veiled: true,
+            Pointer: lines || loupe ? _state.Cursor : default,
+            lines,
+            loupe ? _state.MagnifierZoom : 0);
     }
 
     /// <inheritdoc/>
     protected override void OnRender(DrawingContext context)
     {
-        double width = ActualWidth;
-        double height = ActualHeight;
+        // O proprio elemento nao desenha nada: quem desenha sao os visuais dele, e cada um
+        // so quando o que ele mostra mudou.
+        Size size = RenderSize;
 
-        if (width <= 0 || height <= 0)
+        if (size.Width <= 0 || size.Height <= 0)
         {
             return;
         }
 
-        var full = new Rect(0, 0, width, height);
+        Scene scene = Describe();
+        bool resized = size != _drawnSize;
+        bool moved = resized || scene.Pointer != _drawn.Pointer || scene.Lines != _drawn.Lines || scene.Zoom != _drawn.Zoom;
 
-        if (_state.PickingColor)
+        if (resized)
         {
-            // Sem veu: escurecer a tela mudaria a cor que o usuario esta medindo.
-            if (CursorIsHere())
-            {
-                DrawCrosshair(context, full);
-                DrawMagnifier(context, full);
-            }
+            DrawLines(size);
+        }
 
+        if (resized
+            || (scene.Hole, scene.Badge, scene.Handles, scene.Veiled) != (_drawn.Hole, _drawn.Badge, _drawn.Handles, _drawn.Veiled))
+        {
+            DrawArea(scene, new Rect(size));
+        }
+
+        if (moved)
+        {
+            PlacePointer(scene, size);
+        }
+
+        _drawn = scene;
+        _drawnSize = size;
+    }
+
+    /// <summary>O véu, a moldura, as alças e o selo.</summary>
+    private void DrawArea(Scene scene, Rect full)
+    {
+        using DrawingContext context = _area.RenderOpen();
+
+        if (!scene.Veiled)
+        {
             return;
         }
 
-        // O retângulo inteiro, que é o que será capturado, e o pedaço dele que cai neste
-        // monitor, que é o que esta camada desenha.
-        PixelRect whole = _state.Effective;
-        PixelRect effective = whole.Intersect(_monitor.Bounds);
-        Rect hole = ToLocal(effective);
+        Rect hole = ToLocal(scene.Hole);
+        DrawVeil(context, full, scene.Hole, hole);
 
-        DrawVeil(context, full, effective, hole);
-
-        if (!effective.IsEmpty)
+        if (scene.Hole.IsEmpty)
         {
-            DrawSelectionFrame(context, hole);
-
-            // Com a barra de ações na tela, as dimensões vão dentro dela: o selo
-            // ficaria exatamente no mesmo lugar. E só um monitor desenha o selo, com o
-            // tamanho do recorte inteiro - o mesmo que a barra de ações mostra e que o
-            // arquivo salvo vai ter.
-            if (!_state.ShowsActionBar && OwnsBadge(whole))
-            {
-                DrawDimensionBadge(context, whole, hole, full);
-            }
-
-            if (!_state.IsDragging && _state.HasSelection)
-            {
-                DrawHandles(context, hole);
-            }
-        }
-        else if (CursorIsHere())
-        {
-            DrawCrosshair(context, full);
+            return;
         }
 
-        if (_state.ShowMagnifier && CursorIsHere() && !_state.HasSelection)
+        DrawSelectionFrame(context, hole);
+
+        if (!scene.Badge.IsEmpty)
         {
-            DrawMagnifier(context, full);
+            DrawDimensionBadge(context, scene.Badge, hole, full);
+        }
+
+        if (scene.Handles)
+        {
+            DrawHandles(context, hole);
+        }
+    }
+
+    /// <summary>
+    /// As linhas-guia, de ponta a ponta. São desenhadas uma vez, na origem; mover a mira é
+    /// mudar a posição delas.
+    /// </summary>
+    private void DrawLines(Size size)
+    {
+        // O meio pixel alinha a linha a grade e evita que ela saia com dois pixels
+        // borrados em vez de um nitido.
+        using (DrawingContext context = _lineAcross.RenderOpen())
+        {
+            context.DrawLine(_crosshairPen, new Point(0, 0.5), new Point(size.Width, 0.5));
+        }
+
+        using (DrawingContext context = _lineDown.RenderOpen())
+        {
+            context.DrawLine(_crosshairPen, new Point(0.5, 0), new Point(0.5, size.Height));
+        }
+    }
+
+    /// <summary>Leva a mira e a lupa até o cursor, ou as esconde.</summary>
+    private void PlacePointer(Scene scene, Size size)
+    {
+        (double x, double y) = ToLocal(scene.Pointer.X, scene.Pointer.Y);
+
+        _lineAcross.Opacity = _lineDown.Opacity = scene.Lines ? 1 : 0;
+
+        if (scene.Lines)
+        {
+            _lineAcross.Offset = new Vector(0, Math.Floor(y));
+            _lineDown.Offset = new Vector(Math.Floor(x), 0);
+        }
+
+        if (scene.Zoom > 0)
+        {
+            _loupe.Show(_frozen, scene.Pointer, scene.Zoom, new Point(x, y), size, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        }
+        else
+        {
+            _loupe.Hide();
         }
     }
 
@@ -365,145 +456,6 @@ public sealed class SelectionLayer : FrameworkElement
         var box = new Rect(x, y, boxWidth, boxHeight);
         context.DrawRoundedRectangle(_badgeBackground, null, box, 4, 4);
         context.DrawText(text, new Point(x + padX, y + padY));
-    }
-
-    /// <summary>Mira de ponta a ponta, enquanto não há nada selecionado.</summary>
-    private void DrawCrosshair(DrawingContext context, Rect full)
-    {
-        (double cx, double cy) = ToLocal(_state.Cursor.X, _state.Cursor.Y);
-
-        // O meio pixel alinha a linha a grade e evita que ela saia com dois pixels
-        // borrados em vez de um nitido.
-        double x = Math.Floor(cx) + 0.5;
-        double y = Math.Floor(cy) + 0.5;
-
-        context.DrawLine(_crosshairPen, new Point(0, y), new Point(full.Width, y));
-        context.DrawLine(_crosshairPen, new Point(x, 0), new Point(x, full.Height));
-    }
-
-    /// <summary>
-    /// Lupa com grade de pixels e o valor HEX sob o cursor.
-    /// </summary>
-    private void DrawMagnifier(DrawingContext context, Rect full)
-    {
-        int zoom = _state.MagnifierZoom;
-        int sourceSide = Math.Max(3, (int)Math.Round(MagnifierSize / zoom));
-        if (sourceSide % 2 == 0)
-        {
-            sourceSide++;
-        }
-
-        if (!_frozen.Bounds.Contains(_state.Cursor.X, _state.Cursor.Y))
-        {
-            return;
-        }
-
-        WriteableBitmap loupe = UpdateLoupe(_state.Cursor.X, _state.Cursor.Y, sourceSide);
-
-        (double cx, double cy) = ToLocal(_state.Cursor.X, _state.Cursor.Y);
-        double side = MagnifierSize;
-        const double footer = MagnifierFooter;
-
-        // Escolhe o quadrante com espaco, para a lupa nunca sair da tela.
-        double x = cx + MagnifierGap;
-        double y = cy + MagnifierGap;
-
-        if (x + side > full.Width - 8)
-        {
-            x = cx - MagnifierGap - side;
-        }
-
-        if (y + side + footer > full.Height - 8)
-        {
-            y = cy - MagnifierGap - side - footer;
-        }
-
-        x = Math.Clamp(x, 8, Math.Max(8, full.Width - side - 8));
-        y = Math.Clamp(y, 8, Math.Max(8, full.Height - side - footer - 8));
-
-        var frame = new Rect(x, y, side, side + footer);
-        context.DrawRoundedRectangle(_badgeBackground, _outerPen, frame, 8, 8);
-
-        var viewport = new Rect(x, y, side, side);
-        context.PushClip(new RectangleGeometry(viewport, 8, 8));
-
-        // O quadrado tem SEMPRE o lado inteiro, mesmo na borda da tela: o que cai fora
-        // vem pintado de vazio. Antes, a borda recortava o quadrado e o pedaco que
-        // sobrava era esticado para encher a lupa - os pixels saiam deformados e a celula
-        // destacada deixava de ser o pixel sob o cursor justamente onde mais se mira.
-        context.DrawImage(loupe, viewport);
-
-        double cell = side / sourceSide;
-        if (zoom >= GridFromZoom)
-        {
-            for (int index = 1; index < sourceSide; index++)
-            {
-                double offset = Math.Floor(index * cell) + 0.5;
-                context.DrawLine(_gridPen, new Point(x + offset, y), new Point(x + offset, y + side));
-                context.DrawLine(_gridPen, new Point(x, y + offset), new Point(x + side, y + offset));
-            }
-        }
-
-        // Celula central destacada: e o pixel exato sob a ponta do cursor.
-        var center = new Rect(
-            x + (Math.Floor(sourceSide / 2d) * cell),
-            y + (Math.Floor(sourceSide / 2d) * cell),
-            cell,
-            cell);
-
-        context.DrawRectangle(null, _accentPen, center);
-        context.Pop();
-
-        (byte r, byte g, byte b) = LoupeCenter(sourceSide);
-        FormattedText hexText = Format($"#{r:X2}{g:X2}{b:X2}", 12);
-        FormattedText positionText = Format($"{_state.Cursor.X}, {_state.Cursor.Y}", 11);
-
-        var swatch = new Rect(x + 10, y + side + 8, 12, 12);
-        var swatchBrush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        swatchBrush.Freeze();
-        context.DrawRoundedRectangle(swatchBrush, _handlePen, swatch, 2, 2);
-
-        context.DrawText(hexText, new Point(x + 28, y + side + 6));
-        context.DrawText(positionText, new Point(x + 10, y + side + 24));
-    }
-
-    /// <summary>
-    /// Atualiza o bitmap da lupa para o quadrado em volta do cursor, no lugar.
-    /// <para>
-    /// Só copia quando o cursor ou a ampliação mudaram: o seletor também redesenha por
-    /// outros motivos, e nesses quadros a lupa continua exatamente a mesma.
-    /// </para>
-    /// </summary>
-    private WriteableBitmap UpdateLoupe(int cursorX, int cursorY, int side)
-    {
-        if (_loupe is null || _loupe.PixelWidth != side)
-        {
-            _loupe = new WriteableBitmap(side, side, 96, 96, PixelFormats.Bgra32, null);
-            _loupePixels = new byte[side * side * CapturedImage.BytesPerPixel];
-            _loupeAt = (int.MinValue, int.MinValue, 0);
-        }
-
-        if (_loupeAt == (cursorX, cursorY, side))
-        {
-            return _loupe;
-        }
-
-        int half = side / 2;
-        _frozen.CopyInto(new PixelRect(cursorX - half, cursorY - half, side, side), _loupePixels, LoupeOutside);
-        _loupe.WritePixels(new Int32Rect(0, 0, side, side), _loupePixels, side * CapturedImage.BytesPerPixel, 0);
-        _loupeAt = (cursorX, cursorY, side);
-
-        return _loupe;
-    }
-
-    /// <summary>A cor do pixel sob o cursor: o centro exato do quadrado da lupa.</summary>
-    private (byte R, byte G, byte B) LoupeCenter(int side)
-    {
-        int half = side / 2;
-        int offset = ((half * side) + half) * CapturedImage.BytesPerPixel;
-
-        // Os bytes estao em BGRA.
-        return (_loupePixels[offset + 2], _loupePixels[offset + 1], _loupePixels[offset]);
     }
 
     private FormattedText Format(string text, double size) => new(

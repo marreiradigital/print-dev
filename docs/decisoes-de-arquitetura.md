@@ -239,3 +239,26 @@ opaco.
 
 A janela também leva `WS_EX_NOACTIVATE`. `ShowActivated="False"` só vale para a hora de mostrar: o
 primeiro clique num botão ainda ativava o aviso e tirava o foco do terminal.
+
+## 12. O seletor desenha em visuais separados (0.1.7)
+
+Até a 0.1.6, véu, mira, lupa e moldura eram desenhados numa passada só. O WPF repinta o retângulo
+inteiro de um visual que mudou, e o de tudo junto é a tela: cada pixel que a mira andava repintava os
+**dois** monitores, inclusive o que não tinha nada para mostrar.
+
+Agora o que anda com o mouse (linhas-guia e lupa) tem visuais próprios, que só mudam de posição, e um
+monitor só redesenha quando o que **ele** mostra mudou. Medido na tela, dois monitores, RTX 3060
+(22/12/2026):
+
+| Mirando | Antes | Depois |
+|---|---|---|
+| Placa de vídeo | 7 a 8% | cerca de 2% |
+| Processador, por quadro | 2,7 ms | 1,5 ms |
+
+No arrasto não houve diferença mensurável: o furo no véu muda a cada quadro, e ele é do tamanho da
+tela.
+
+Duas armadilhas para quem medir de novo. Janela fora da tela **não é desenhada**: o número sai bonito
+e não quer dizer nada. E os primeiros segundos do processo incluem a recompilação do .NET, que
+parecia custo da mira. Nos visuais crus, `RenderOptions` é aceito e ignorado; quem precisa de borda
+sem suavização usa `SharpVisual`.

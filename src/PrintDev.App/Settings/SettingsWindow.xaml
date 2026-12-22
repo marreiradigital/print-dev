@@ -226,12 +226,20 @@
                                     </ui:Stack>
                                 </ui:SettingRow>
                                 <Border Style="{StaticResource Row.Divider}" />
-                                <ui:SettingRow Label="Linhas-guia">
+                                <ui:SettingRow Label="Linhas-guia"
+                                               Description="A mira de ponta a ponta da tela, enquanto você escolhe onde começar.">
                                     <ToggleButton Style="{StaticResource Toggle.Switch}"
                                                   IsChecked="{Binding ShowCrosshair}" />
                                 </ui:SettingRow>
                                 <Border Style="{StaticResource Row.Divider}" />
-                                <ui:SettingRow Label="Incluir o cursor do mouse">
+                                <ui:SettingRow Label="Dimensões da seleção"
+                                               Description="Largura e altura em pixels, junto do recorte.">
+                                    <ToggleButton Style="{StaticResource Toggle.Switch}"
+                                                  IsChecked="{Binding ShowDimensions}" />
+                                </ui:SettingRow>
+                                <Border Style="{StaticResource Row.Divider}" />
+                                <ui:SettingRow Label="Incluir o cursor do mouse"
+                                               Description="Desenha o ponteiro na imagem, para mostrar onde clicar.">
                                     <ToggleButton Style="{StaticResource Toggle.Switch}"
                                                   IsChecked="{Binding IncludeCursor}" />
                                 </ui:SettingRow>
@@ -631,8 +639,8 @@
 
                         <ui:Card>
                             <ui:Stack Spacing="0">
-                                <ui:SettingRow Label="Mostrar o botão de enviar no aviso"
-                                               Description="O envio é sempre manual. Nada sai da sua máquina sem um clique seu.">
+                                <ui:SettingRow Label="Mostrar o botão de enviar"
+                                               Description="No aviso e na barra do seletor. O envio é sempre manual: nada sai da sua máquina sem um clique seu.">
                                     <ToggleButton Style="{StaticResource Toggle.Switch}"
                                                   IsChecked="{Binding CloudEnabled}" />
                                 </ui:SettingRow>

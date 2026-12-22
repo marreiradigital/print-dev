@@ -143,14 +143,6 @@ public sealed class CaptureCoordinator
     }
 
     /// <summary>
-    /// Desfaz a captura mais recente pelo atalho global.
-    /// <para>
-    /// É a saída para capturar por engano: o aviso na tela não rouba o foco — e não deve
-    /// —, então nenhuma tecla chega até ele. Sem este atalho, arrepender-se só tinha
-    /// conserto pelo mouse, dentro dos poucos segundos em que o aviso fica visível.
-    /// </para>
-    /// </summary>
-    /// <summary>
     /// Manda a captura mais recente para a nuvem.
     /// <para>
     /// O aviso da captura vive poucos segundos. Sem este atalho, quem o perdeu
@@ -167,6 +159,14 @@ public sealed class CaptureCoordinator
         _toasts.SendToCloud(_history.Latest, perto);
     }
 
+    /// <summary>
+    /// Desfaz a captura mais recente pelo atalho global.
+    /// <para>
+    /// É a saída para capturar por engano: o aviso na tela não rouba o foco — e não deve
+    /// —, então nenhuma tecla chega até ele. Sem este atalho, arrepender-se só tinha
+    /// conserto pelo mouse, dentro dos poucos segundos em que o aviso fica visível.
+    /// </para>
+    /// </summary>
     private void UndoLast()
     {
         UndoOutcome resultado = _undo.UndoLast();
@@ -279,7 +279,7 @@ public sealed class CaptureCoordinator
             return null;
         }
 
-        return Guarded(() => GdiScreenCapture.CaptureRect(region), "repetida", active);
+        return Guarded(() => GdiScreenCapture.CaptureRect(region, IncludeCursor), "repetida", active);
     }
 
     /// <summary>Abre o conta-gotas e copia a cor escolhida.</summary>
@@ -400,7 +400,7 @@ public sealed class CaptureCoordinator
         ActiveWindowInfo active = ActiveWindowInfo.Current();
         IReadOnlyList<MonitorInfo> monitors = VirtualDesktop.Enumerate();
 
-        return Guarded(() => GdiScreenCapture.CaptureAllMonitors(monitors), "telaInteira", active);
+        return Guarded(() => GdiScreenCapture.CaptureAllMonitors(monitors, IncludeCursor), "telaInteira", active);
     }
 
     private CaptureResult? CaptureCurrentMonitor(ActiveWindowInfo active, string mode)
@@ -414,7 +414,7 @@ public sealed class CaptureCoordinator
             return null;
         }
 
-        return Guarded(() => GdiScreenCapture.CaptureRect(monitor.Bounds), mode, active);
+        return Guarded(() => GdiScreenCapture.CaptureRect(monitor.Bounds, IncludeCursor), mode, active);
     }
 
     private CaptureResult? CaptureActiveWindow(ActiveWindowInfo active)
@@ -433,8 +433,11 @@ public sealed class CaptureCoordinator
             return null;
         }
 
-        return Guarded(() => GdiScreenCapture.CaptureRect(visible), "janela", active);
+        return Guarded(() => GdiScreenCapture.CaptureRect(visible, IncludeCursor), "janela", active);
     }
+
+    /// <summary>Se o ponteiro do mouse entra na imagem.</summary>
+    private bool IncludeCursor => _settings.Current.Capture.IncludeCursor;
 
     private CaptureResult? Guarded(Func<CapturedImage> capture, string mode, ActiveWindowInfo active)
     {

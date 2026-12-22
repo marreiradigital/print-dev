@@ -25,66 +25,10 @@
     -->
 
     <Window.Resources>
-        <!--
-            Botao do seletor de modo. Um estilo local, e nao a biblioteca de controles:
-            o overlay e a unica tela que aparece por cima do trabalho alheio, e por isso
-            usa uma versao mais discreta e mais compacta.
-        -->
-        <Style x:Key="ModeButton" TargetType="RadioButton">
-            <Setter Property="Height" Value="32" />
-            <Setter Property="Padding" Value="12,0,14,0" />
+        <!-- O ponteiro sobre as barras e a seta de sempre: a mira e para a tela. -->
+        <Style x:Key="ModeButton" TargetType="RadioButton" BasedOn="{StaticResource Button.Choice}">
             <Setter Property="Cursor" Value="Arrow" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="SnapsToDevicePixels" Value="True" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Root"
-                                CornerRadius="8"
-                                Background="Transparent"
-                                Padding="{TemplateBinding Padding}">
-                            <ui:Stack Orientation="Horizontal"
-                                      Spacing="{StaticResource Gap.IconToText}"
-                                      VerticalAlignment="Center">
-                                <Path x:Name="Glyph"
-                                      Width="16" Height="16"
-                                      Stretch="Uniform"
-                                      Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                      Stroke="{DynamicResource Brush.Text.Secondary}"
-                                      StrokeThickness="1.6"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round" />
-                                <TextBlock x:Name="Label"
-                                           Style="{StaticResource Type.Small}"
-                                           Foreground="{DynamicResource Brush.Text.Secondary}"
-                                           VerticalAlignment="Center"
-                                           Text="{TemplateBinding Content}" />
-                            </ui:Stack>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background"
-                                        Value="{DynamicResource Brush.Surface.Hover}" />
-                                <Setter TargetName="Label" Property="Foreground"
-                                        Value="{DynamicResource Brush.Text.Primary}" />
-                                <Setter TargetName="Glyph" Property="Stroke"
-                                        Value="{DynamicResource Brush.Text.Primary}" />
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Root" Property="Background"
-                                        Value="{DynamicResource Brush.Accent.Subtle}" />
-                                <Setter TargetName="Label" Property="Foreground"
-                                        Value="{DynamicResource Brush.Accent.Text}" />
-                                <Setter TargetName="Label" Property="FontWeight" Value="Medium" />
-                                <Setter TargetName="Glyph" Property="Stroke"
-                                        Value="{DynamicResource Brush.Accent.Text}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Focusable" Value="False" />
         </Style>
     </Window.Resources>
 
@@ -98,36 +42,37 @@
 
         <!--
             Barra de modos. So aparece no monitor onde o cursor esta: repetida em todos,
-            viraria poluicao.
+            viraria poluicao. Durante o arrasto ela sai da frente.
+
+            A margem de baixo desconta a folga da sombra (22): o cartao fica a 32 da borda.
         -->
-        <Border x:Name="Toolbar"
-                VerticalAlignment="Bottom"
-                HorizontalAlignment="Center"
-                Margin="0,0,0,32"
-                CornerRadius="{StaticResource Radius.LG}"
-                Padding="{StaticResource Pad.Toolbar}"
-                Background="{DynamicResource Brush.Surface.Elevated}"
-                BorderThickness="1"
-                BorderBrush="{DynamicResource Brush.Border.Subtle}"
-                Effect="{StaticResource Shadow.Floating}"
-                Cursor="Arrow"
-                MouseLeftButtonDown="SwallowClick"
-                Visibility="Collapsed">
+        <ui:Popover x:Name="Toolbar"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,10"
+                    CornerRadius="{StaticResource Radius.LG}"
+                    Padding="{StaticResource Pad.Toolbar}"
+                    Cursor="Arrow"
+                    MouseLeftButtonDown="SwallowClick"
+                    Visibility="Collapsed">
+            <ui:Popover.RenderTransform>
+                <TranslateTransform x:Name="ToolbarRise" />
+            </ui:Popover.RenderTransform>
             <ui:Stack Orientation="Horizontal" Spacing="{StaticResource Gap.ToolbarItems}">
-                <RadioButton x:Name="ModeRegion" Style="{StaticResource ModeButton}"
-                             Content="Região" IsChecked="True"
-                             Tag="M 2,6 L 2,2 L 6,2 M 10,2 L 14,2 L 14,6 M 14,10 L 14,14 L 10,14 M 6,14 L 2,14 L 2,10" />
+                <RadioButton x:Name="ModeRegion" Style="{StaticResource ModeButton}" IsChecked="True"
+                             ui:Chrome.Icon="{StaticResource Icon.Capture}" Content="Região"
+                             ToolTip="Arraste para recortar (1)" />
                 <RadioButton x:Name="ModeWindow" Style="{StaticResource ModeButton}"
-                             Content="Janela"
-                             Tag="M 1.5,3.5 L 14.5,3.5 L 14.5,13 L 1.5,13 Z M 1.5,6.5 L 14.5,6.5" />
+                             ui:Chrome.Icon="{StaticResource Icon.Window}" Content="Janela"
+                             ToolTip="Clique na janela (2)" />
                 <RadioButton x:Name="ModeMonitor" Style="{StaticResource ModeButton}"
-                             Content="Monitor"
-                             Tag="M 1.5,2.5 L 14.5,2.5 L 14.5,11 L 1.5,11 Z M 5,14 L 11,14" />
+                             ui:Chrome.Icon="{StaticResource Icon.Monitor}" Content="Monitor"
+                             ToolTip="O monitor sob o cursor (3)" />
                 <RadioButton x:Name="ModeEverything" Style="{StaticResource ModeButton}"
-                             Content="Tudo"
-                             Tag="M 1,3.5 L 9,3.5 L 9,10 L 1,10 Z M 7,6 L 15,6 L 15,12.5 L 7,12.5" />
+                             ui:Chrome.Icon="{StaticResource Icon.Everything}" Content="Tudo"
+                             ToolTip="Todos os monitores num quadro só (4)" />
             </ui:Stack>
-        </Border>
+        </ui:Popover>
 
         <!--
             Barra de acoes do modo de ajuste. Fica num Canvas para ser posicionada junto da
@@ -135,16 +80,19 @@
             coordenador escolher.
         -->
         <Canvas x:Name="ActionLayer">
-            <Border x:Name="ActionBar"
-                    CornerRadius="{StaticResource Radius.LG}"
-                    Padding="{StaticResource Pad.Toolbar}"
-                    Background="{DynamicResource Brush.Surface.Elevated}"
-                    BorderThickness="1"
-                    BorderBrush="{DynamicResource Brush.Border.Subtle}"
-                    Effect="{StaticResource Shadow.Floating}"
-                    Cursor="Arrow"
-                    MouseLeftButtonDown="SwallowClick"
-                    Visibility="Collapsed">
+            <ui:Popover x:Name="ActionBar"
+                        CornerRadius="{StaticResource Radius.LG}"
+                        Padding="{StaticResource Pad.Toolbar}"
+                        Cursor="Arrow"
+                        MouseLeftButtonDown="SwallowClick"
+                        Visibility="Collapsed">
+                <ui:Popover.Resources>
+                    <Style TargetType="Button" BasedOn="{StaticResource Button.Ghost}">
+                        <Setter Property="Height" Value="32" />
+                        <Setter Property="Padding" Value="10,0,12,0" />
+                        <Setter Property="Focusable" Value="False" />
+                    </Style>
+                </ui:Popover.Resources>
                 <ui:Stack Orientation="Horizontal" Spacing="{StaticResource Gap.ToolbarItems}">
                     <!-- As dimensoes moram aqui no modo de ajuste: o selo de sempre ficaria
                          no mesmo lugar da barra. -->
@@ -154,32 +102,43 @@
                                VerticalAlignment="Center"
                                Margin="10,0,6,0" />
                     <Button x:Name="ActionCopy" Style="{StaticResource Button.Primary}" Height="32"
+                            Padding="12,0,14,0" FontSize="13" Focusable="False"
+                            ui:Chrome.Icon="{StaticResource Icon.Copy}"
                             Content="Copiar" ToolTip="Grava, copia e avisa (Enter)" />
-                    <Button x:Name="ActionAnnotate" Style="{StaticResource Button.Ghost}" Height="32"
+                    <Button x:Name="ActionAnnotate"
+                            ui:Chrome.Icon="{StaticResource Icon.Annotate}"
                             Content="Anotar" ToolTip="Abre o editor com o recorte (A)" />
-                    <Button x:Name="ActionPin" Style="{StaticResource Button.Ghost}" Height="32"
+                    <Button x:Name="ActionPin"
+                            ui:Chrome.Icon="{StaticResource Icon.Pin}"
                             Content="Fixar" ToolTip="Deixa o recorte na tela, sempre por cima, sem gravar (F)" />
-                    <Button x:Name="ActionText" Style="{StaticResource Button.Ghost}" Height="32"
+                    <Button x:Name="ActionText"
+                            ui:Chrome.Icon="{StaticResource Icon.Text}"
                             Content="Texto" ToolTip="Reconhece o texto do recorte e copia (T)" />
-                    <Button x:Name="ActionCloud" Style="{StaticResource Button.Ghost}" Height="32"
+                    <Button x:Name="ActionCloud"
+                            ui:Chrome.Icon="{StaticResource Icon.CloudUpload}"
                             Content="Nuvem" ToolTip="Grava, copia e envia, com link de 48 horas (N)" />
                 </ui:Stack>
-            </Border>
+            </ui:Popover>
         </Canvas>
 
-        <!-- Dicas de teclado, no primeiro uso da sessao. -->
-        <Border x:Name="Hints"
-                VerticalAlignment="Bottom"
-                HorizontalAlignment="Center"
-                Margin="0,0,0,88"
-                CornerRadius="{StaticResource Radius.SM}"
-                Padding="14,7,14,7"
-                Background="{DynamicResource Brush.Surface.Elevated}"
-                Opacity="0.92"
-                Visibility="Collapsed">
-            <TextBlock Style="{StaticResource Type.Small}"
-                       Foreground="{DynamicResource Brush.Text.Secondary}"
-                       Text="Arraste para selecionar · Shift ao soltar ajusta antes de capturar · clique captura a janela · Tab troca o modo · Esc cancela" />
-        </Border>
+        <!-- Dicas de teclado, no primeiro uso da sessao. As teclas em mono e mais claras: e o
+             que o olho procura primeiro numa linha destas. -->
+        <ui:Popover x:Name="Hints"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,68"
+                    CornerRadius="{StaticResource Radius.SM}"
+                    Padding="14,8,14,8"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed">
+            <ui:Popover.Resources>
+                <Style x:Key="KeyName" TargetType="Run">
+                    <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+                </Style>
+            </ui:Popover.Resources>
+            <TextBlock Style="{StaticResource Type.Small}"><Run Text="Arraste para recortar  ·  clique captura a janela  ·  " /><Run Style="{StaticResource KeyName}" Text="Shift" /><Run Text=" ao soltar ajusta antes  ·  " /><Run Style="{StaticResource KeyName}" Text="Tab" /><Run Text=" troca o modo  ·  " /><Run Style="{StaticResource KeyName}" Text="Esc" /><Run Text=" cancela" /></TextBlock>
+        </ui:Popover>
     </Grid>
 </Window>

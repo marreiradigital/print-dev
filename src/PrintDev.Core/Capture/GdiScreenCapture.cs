@@ -23,10 +23,12 @@ public static class GdiScreenCapture
     /// <summary>
     /// Captura um retângulo do desktop virtual, em pixels físicos.
     /// </summary>
+    /// <param name="region">O retângulo.</param>
+    /// <param name="includeCursor">Se o ponteiro do mouse entra na imagem.</param>
     /// <exception cref="ArgumentException">Retângulo vazio.</exception>
     /// <exception cref="InvalidOperationException">O Windows recusou alguma etapa.</exception>
-    public static CapturedImage CaptureRect(PixelRect region)
-        => WithScreenPixels(region, static (bits, region) =>
+    public static CapturedImage CaptureRect(PixelRect region, bool includeCursor = false)
+        => WithScreenPixels(region, includeCursor, static (bits, region) =>
         {
             var pixels = new byte[region.Width * region.Height * CapturedImage.BytesPerPixel];
             bits.CopyTo(pixels);
@@ -42,14 +44,19 @@ public static class GdiScreenCapture
     /// Agora os pixels saem da memória do GDI direto para o bitmap.
     /// </para>
     /// </summary>
-    public static FrozenScreen FreezeAllMonitors(IReadOnlyList<MonitorInfo> monitors)
+    /// <param name="monitors">Os monitores.</param>
+    /// <param name="includeCursor">
+    /// Se o ponteiro entra na imagem. Só para captura: no conta-gotas ele taparia a cor que
+    /// se quer medir, e no reconhecimento de texto viraria letra.
+    /// </param>
+    public static FrozenScreen FreezeAllMonitors(IReadOnlyList<MonitorInfo> monitors, bool includeCursor = false)
     {
         ArgumentNullException.ThrowIfNull(monitors);
 
         PixelRect box = BoxOf(monitors);
         IReadOnlyList<PixelRect> dead = VirtualDesktop.DeadZones(monitors);
 
-        return WithScreenPixels(box, (bits, region) =>
+        return WithScreenPixels(box, includeCursor, (bits, region) =>
         {
             foreach (PixelRect zone in dead)
             {
@@ -64,7 +71,7 @@ public static class GdiScreenCapture
     /// Copia a tela para a memória do GDI, deixa alfa 255 e entrega os pixels a quem
     /// vai consumi-los, ainda dentro da vida do bitmap.
     /// </summary>
-    private static T WithScreenPixels<T>(PixelRect region, PixelConsumer<T> consume)
+    private static T WithScreenPixels<T>(PixelRect region, bool includeCursor, PixelConsumer<T> consume)
     {
         if (region.IsEmpty)
         {
@@ -118,6 +125,11 @@ public static class GdiScreenCapture
                     NativeMethods.SRCCOPY))
             {
                 throw new InvalidOperationException("O Windows recusou a cópia da tela.");
+            }
+
+            if (includeCursor)
+            {
+                CursorPainter.Draw(memoryDc, region);
             }
 
             // O GDI so termina de escrever no bitmap quando a fila dele e esvaziada;
@@ -180,11 +192,11 @@ public static class GdiScreenCapture
     /// abaixo resolve.
     /// </para>
     /// </summary>
-    public static CapturedImage CaptureAllMonitors(IReadOnlyList<MonitorInfo> monitors)
+    public static CapturedImage CaptureAllMonitors(IReadOnlyList<MonitorInfo> monitors, bool includeCursor = false)
     {
         ArgumentNullException.ThrowIfNull(monitors);
 
-        CapturedImage image = CaptureRect(BoxOf(monitors));
+        CapturedImage image = CaptureRect(BoxOf(monitors), includeCursor);
 
         foreach (PixelRect dead in VirtualDesktop.DeadZones(monitors))
         {

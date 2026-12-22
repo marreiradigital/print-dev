@@ -308,6 +308,12 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         set => Write(s => s with { Capture = s.Capture with { ShowCrosshair = value } });
     }
 
+    public bool ShowDimensions
+    {
+        get => Read(s => s.Capture.ShowDimensions);
+        set => Write(s => s with { Capture = s.Capture with { ShowDimensions = value } });
+    }
+
     public bool IncludeCursor
     {
         get => Read(s => s.Capture.IncludeCursor);

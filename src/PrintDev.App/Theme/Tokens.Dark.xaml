@@ -71,14 +71,13 @@
         Nao mudam com o tema: o seletor e sempre escuro, porque aparece por cima do
         trabalho alheio.
 
-        O veu e PRETO PURO, jamais tingido de magenta. O usuario esta julgando cor na
-        tela capturada; contaminar o veu corromperia a percepcao dele.
+        O veu nao tem token: e preto puro, e a opacidade vem das configuracoes
+        (Overlay/SelectionLayer.cs).
 
         As tres cores do sanduiche formam a borda da selecao. A cor sozinha nunca garante
         contraste contra um fundo arbitrario - mas a sequencia escuro, cor, claro sempre
         tem uma das tres visivel, seja qual for o pixel embaixo.
     -->
-    <Color x:Key="Color.Veil">#8C000000</Color>
     <Color x:Key="Color.Sandwich.Outer">#8C0A0A0C</Color>
     <Color x:Key="Color.Sandwich.Inner">#B3FFFFFF</Color>
 
@@ -116,7 +115,6 @@
     <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
     <SolidColorBrush x:Key="Brush.Danger.Subtle" Color="{StaticResource Color.Danger.Subtle}" />
 
-    <SolidColorBrush x:Key="Brush.Veil" Color="{StaticResource Color.Veil}" />
     <SolidColorBrush x:Key="Brush.Sandwich.Outer" Color="{StaticResource Color.Sandwich.Outer}" />
     <SolidColorBrush x:Key="Brush.Sandwich.Inner" Color="{StaticResource Color.Sandwich.Inner}" />
 

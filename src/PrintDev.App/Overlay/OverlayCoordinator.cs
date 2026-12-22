@@ -90,6 +90,7 @@ public sealed class OverlayCoordinator
             foreach (OverlayWindow window in _windows)
             {
                 window.SyncActionBar();
+                window.SyncToolbar();
                 window.SyncHints();
             }
         };
@@ -140,7 +141,9 @@ public sealed class OverlayCoordinator
 
         // 1. Congelar a tela ANTES de qualquer janela nossa aparecer. Sem isso o seletor
         //    se captura, e o que o usuario recorta nao e o que ele estava vendo.
-        _frozen = GdiScreenCapture.FreezeAllMonitors(monitors);
+        //    O ponteiro so entra quando quem abriu quer a imagem: no reconhecimento de texto
+        //    (sem barra de acoes) ele viraria letra no meio da frase.
+        _frozen = GdiScreenCapture.FreezeAllMonitors(monitors, settings.Capture.IncludeCursor && allowActions);
         long frozenAt = clock.ElapsedMilliseconds;
 
         // 2. Fotografar as janelas tambem antes: com o overlay na tela, perguntar quem
@@ -312,8 +315,12 @@ public sealed class OverlayCoordinator
         State.HasSelection = false;
         State.IsDragging = false;
         State.Mode = settings.Capture.DefaultMode;
+        State.VeilOpacity = settings.Capture.VeilOpacity;
+        State.ShowCrosshair = settings.Capture.ShowCrosshair;
+        State.ShowDimensions = settings.Capture.ShowDimensions;
         State.ShowMagnifier = settings.Capture.ShowMagnifier;
         State.MagnifierZoom = settings.Capture.MagnifierZoom;
+        State.CloudAllowed = settings.Cloud.Enabled;
         State.Cursor = VirtualDesktop.CursorPosition();
         State.PickingColor = false;
         State.Adjusting = false;

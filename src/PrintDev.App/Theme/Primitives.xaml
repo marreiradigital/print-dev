@@ -67,12 +67,10 @@
         E sombra NUNCA em coisa que se move durante um arrasto: e o caminho mais curto
         para o seletor cair para 20 quadros por segundo em 3286x1080.
     -->
-    <DropShadowEffect x:Key="Shadow.Floating" BlurRadius="44" ShadowDepth="14" Direction="270"
-                      Opacity="0.55" Color="#000000" RenderingBias="Performance" />
 
     <!--
-        A de menus, dicas e avisos (Shadow.Popover) mora nos tokens de cor: ela muda com o
-        tema.
+        A unica sombra do programa (Shadow.Popover) mora nos tokens de cor, porque muda com
+        o tema. Quem a usa e o ui:Popover, que a guarda em cache.
     -->
 
     <!--

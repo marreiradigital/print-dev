@@ -62,7 +62,6 @@
     <Color x:Key="Color.Danger.Subtle">#1AD32F1F</Color>
 
     <!-- ==== OVERLAY - identico ao escuro: o seletor nao segue o tema ==== -->
-    <Color x:Key="Color.Veil">#8C000000</Color>
     <Color x:Key="Color.Sandwich.Outer">#8C0A0A0C</Color>
     <Color x:Key="Color.Sandwich.Inner">#B3FFFFFF</Color>
 
@@ -100,7 +99,6 @@
     <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
     <SolidColorBrush x:Key="Brush.Danger.Subtle" Color="{StaticResource Color.Danger.Subtle}" />
 
-    <SolidColorBrush x:Key="Brush.Veil" Color="{StaticResource Color.Veil}" />
     <SolidColorBrush x:Key="Brush.Sandwich.Outer" Color="{StaticResource Color.Sandwich.Outer}" />
     <SolidColorBrush x:Key="Brush.Sandwich.Inner" Color="{StaticResource Color.Sandwich.Inner}" />
 

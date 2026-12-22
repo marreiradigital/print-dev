@@ -2,10 +2,12 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using PrintDev.Core.Capture;
 using PrintDev.Core.Configuration;
 using PrintDev.Core.Screens;
+using PrintDev.Theme;
 
 // O WPF tambem tem um System.Windows.Input.CaptureMode, que nao tem nada a ver com
 // captura de tela. O apelido deixa explicito de quem estamos falando.
@@ -20,6 +22,7 @@ public partial class OverlayWindow : Window
 {
     private readonly OverlayCoordinator _coordinator;
     private SelectionLayer? _layer;
+    private bool _toolbarAside;
     private bool _closing;
 
     internal OverlayWindow(
@@ -96,7 +99,29 @@ public partial class OverlayWindow : Window
         if (!_coordinator.State.PickingColor)
         {
             Toolbar.Visibility = Visibility.Visible;
+            Motion.Animate(Toolbar, OpacityProperty, 1, Motion.Enter, from: 0);
+            Motion.Animate(ToolbarRise, TranslateTransform.YProperty, 0, Motion.Enter, from: 10);
         }
+    }
+
+    /// <summary>
+    /// Tira a barra de modos da frente durante o arrasto, e a traz de volta depois.
+    /// <para>
+    /// Ela fica embaixo, no meio da tela, que é onde muito recorte passa: tapava justamente
+    /// o que a pessoa estava escolhendo.
+    /// </para>
+    /// </summary>
+    internal void SyncToolbar()
+    {
+        bool aside = _coordinator.State.IsDragging;
+
+        if (aside == _toolbarAside || Toolbar.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        _toolbarAside = aside;
+        Motion.Animate(Toolbar, OpacityProperty, aside ? 0 : 1, aside ? Motion.Quick : Motion.Enter);
     }
 
     /// <summary>
@@ -120,11 +145,20 @@ public partial class OverlayWindow : Window
 
         PixelRect selection = state.Selection;
         ActionDimensions.Text = $"{selection.Width} × {selection.Height}";
-        ActionBar.Visibility = Visibility.Visible;
+        ActionCloud.Visibility = state.CloudAllowed ? Visibility.Visible : Visibility.Collapsed;
+
+        if (ActionBar.Visibility != Visibility.Visible)
+        {
+            ActionBar.Visibility = Visibility.Visible;
+            Motion.Animate(ActionBar, OpacityProperty, 1, Motion.Quick, from: 0);
+        }
+
         ActionBar.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
-        double width = ActionBar.DesiredSize.Width;
-        double height = ActionBar.DesiredSize.Height;
+        // As contas sao feitas com o cartao que se ve, e nao com a folga da sombra em volta.
+        Thickness room = ActionBar.ShadowRoom;
+        double width = ActionBar.DesiredSize.Width - room.Left - room.Right;
+        double height = ActionBar.DesiredSize.Height - room.Top - room.Bottom;
         const double gap = 8;
 
         (double left, double top) = Monitor.ToDeviceIndependent(selection.Left, selection.Top);
@@ -143,8 +177,8 @@ public partial class OverlayWindow : Window
             y = Math.Max(top + gap, bottom - gap - height);
         }
 
-        Canvas.SetLeft(ActionBar, x);
-        Canvas.SetTop(ActionBar, y);
+        Canvas.SetLeft(ActionBar, x - room.Left);
+        Canvas.SetTop(ActionBar, y - room.Top);
     }
 
     /// <summary>
@@ -330,7 +364,7 @@ public partial class OverlayWindow : Window
                 _coordinator.ConfirmWith(OverlayAction.Texto);
                 break;
 
-            case Key.N when _coordinator.State.ShowsActionBar:
+            case Key.N when _coordinator.State.ShowsActionBar && _coordinator.State.CloudAllowed:
                 _coordinator.ConfirmWith(OverlayAction.Nuvem);
                 break;
 
