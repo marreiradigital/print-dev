@@ -37,6 +37,14 @@ public sealed class HotkeyGuardian : IDisposable
     private readonly DispatcherTimer _timer;
 
     private string _lastReportedProblem = string.Empty;
+
+    /// <summary>
+    /// Os atalhos que continuaram ocupados depois de encerrar os concorrentes: estão com
+    /// outro programa. Sem esta conta, os mesmos concorrentes eram encerrados de novo a cada
+    /// volta do vigia, por uma tecla que não era deles.
+    /// </summary>
+    private string _heldBySomeoneElse = string.Empty;
+
     private bool _running;
     private bool _again;
     private bool _disposed;
@@ -140,6 +148,7 @@ public sealed class HotkeyGuardian : IDisposable
         IReadOnlyList<HotkeyRegistration> failures = _manager.RetryableFailures;
         if (failures.Count == 0)
         {
+            _heldBySomeoneElse = string.Empty;
             _lastReportedProblem = string.Empty;
             Reschedule(active: false);
             return;
@@ -158,6 +167,11 @@ public sealed class HotkeyGuardian : IDisposable
         if (_disposed)
         {
             return;
+        }
+
+        if (Keys(failures) == _heldBySomeoneElse)
+        {
+            competitors = [];
         }
 
         if (competitors.Count > 0 && advanced.OnCompetitorDetected == CompetitorPolicy.AssumirAutomaticamente)
@@ -191,7 +205,7 @@ public sealed class HotkeyGuardian : IDisposable
 
     private async Task TakeOverAsync(IReadOnlyList<Competitor> competitors)
     {
-        string keys = string.Join(", ", _manager.RetryableFailures.Select(f => f.Text));
+        string keys = Keys(_manager.RetryableFailures);
 
         foreach (Competitor competitor in competitors)
         {
@@ -215,7 +229,12 @@ public sealed class HotkeyGuardian : IDisposable
             _log.Information("Assumi {Quantidade} atalho(s) depois de encerrar o concorrente.", recovered);
             _lastReportedProblem = string.Empty;
         }
+
+        _heldBySomeoneElse = Keys(_manager.RetryableFailures);
     }
+
+    private static string Keys(IReadOnlyList<HotkeyRegistration> hotkeys)
+        => string.Join(", ", hotkeys.Select(h => h.Text));
 
     /// <summary>
     /// Registra o problema uma vez só. Um vigia que repete a mesma linha a cada trinta
@@ -234,10 +253,10 @@ public sealed class HotkeyGuardian : IDisposable
 
     private static string Describe(IReadOnlyList<HotkeyRegistration> failures, IReadOnlyList<Competitor> competitors)
     {
-        string keys = string.Join(", ", failures.Select(f => f.Text));
+        string keys = Keys(failures);
 
         return competitors.Count == 0
-            ? $"Atalho indisponível: {keys}. Nenhum capturador conhecido está rodando; pode ser outro programa."
+            ? $"Atalho indisponível: {keys}. Não é nenhum capturador conhecido; pode ser outro programa."
             : $"Atalho indisponível: {keys}. Provavelmente é {string.Join(" ou ", competitors.Select(c => c.FriendlyName))}. "
               + "Feche esse programa, ou ponha \"aoDetectarConcorrente\": \"assumirAutomaticamente\" nas configurações.";
     }

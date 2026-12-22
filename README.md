@@ -113,7 +113,7 @@ nada. O comportamento é escolhido em `avancado.aoDetectarConcorrente`:
 | Valor | O que faz |
 |---|---|
 | `perguntar` (padrão) | Registra o conflito nomeando o programa e segue tentando reaver |
-| `assumirAutomaticamente` | Encerra o concorrente e assume a tecla |
+| `assumirAutomaticamente` | Encerra o concorrente e assume a tecla. Se não adiantar, não insiste: a tecla está com outro programa |
 | `somenteAvisar` | Só registra; não tenta encerrar nada |
 
 O padrão não é `assumirAutomaticamente` porque encerrar processo alheio é destrutivo
