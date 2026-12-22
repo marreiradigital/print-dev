@@ -3,9 +3,8 @@
 /// <summary>
 /// Traz um arquivo de configurações antigo para o esquema atual.
 /// <para>
-/// Hoje só existe a versão 1, então a migração é a identidade. A estrutura já está
-/// montada porque a alternativa — descobrir que precisa migrar no dia em que a
-/// mudança acontece — costuma custar as configurações de alguém.
+/// Uma versão por degrau, sempre em cadeia: um arquivo da primeira passa por todas até a
+/// de hoje.
 /// </para>
 /// </summary>
 public static class SettingsMigrator
@@ -36,9 +35,28 @@ public static class SettingsMigrator
             migrated = true;
         }
 
-        // As proximas migracoes entram aqui, uma por versao:
-        //   if (current.SchemaVersion == 1) { current = De1Para2(current); migrated = true; }
+        if (current.SchemaVersion == 1)
+        {
+            current = From1To2(current);
+            migrated = true;
+        }
 
         return current;
     }
+
+    /// <summary>
+    /// Desliga "publicar também como HTML", que até a 0.1.6 existia no painel e nenhum código
+    /// lia. Quem o ligou não viu efeito e pode tê-lo esquecido ligado; passando a valer
+    /// sozinho numa atualização automática, o <c>Ctrl+V</c> dessa pessoa começaria a colar
+    /// imagem quebrada em campo de texto rico, sem ela ter mexido em nada.
+    /// <para>
+    /// As outras opções que passaram a valer na mesma versão ficam como estão: elas fazem
+    /// exatamente o que o rótulo diz.
+    /// </para>
+    /// </summary>
+    private static AppSettings From1To2(AppSettings settings) => settings with
+    {
+        SchemaVersion = 2,
+        Clipboard = settings.Clipboard with { IncludeHtml = false },
+    };
 }

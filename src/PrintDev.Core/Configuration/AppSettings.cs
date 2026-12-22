@@ -20,7 +20,7 @@ namespace PrintDev.Core.Configuration;
 public sealed record AppSettings
 {
     /// <summary>Versão de esquema que este código sabe escrever.</summary>
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     [JsonPropertyName("versaoDoSchema")]
     public int SchemaVersion { get; init; } = CurrentSchemaVersion;
