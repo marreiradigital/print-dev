@@ -118,6 +118,8 @@ pelo próprio Windows.
       imagem, a contagem não, e `Esc` fecha o seletor.
 - [ ] Durante a contagem: a mesma combinação cancela, o X também, e `PrtSc` abre o seletor na
       hora. Continuar digitando em outro programa: nenhuma tecla se perde.
+- [ ] **Configurações → Captura → Som de captura**: toca ao ligar, e em cada captura. Não toca
+      ao salvar no editor nem no conta-gotas.
 - [ ] Com outro capturador rodando (Lightshot, ShareX, Greenshot): o log **nomeia** o
       programa em vez de dizer só que falhou.
 - [ ] Fechar o concorrente sem reiniciar o Print Dev: em até 30 segundos o atalho é

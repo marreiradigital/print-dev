@@ -37,6 +37,7 @@ public sealed class CaptureCoordinator
     private readonly ISettingsService _settings;
     private readonly CaptureUndoService _undo;
     private readonly CaptureCountdown _countdown;
+    private readonly CaptureSound _sound;
     private readonly ILogger _log;
 
     private LastCapture? _last;
@@ -64,6 +65,7 @@ public sealed class CaptureCoordinator
         ISettingsService settings,
         CaptureUndoService undo,
         CaptureCountdown countdown,
+        CaptureSound sound,
         ILogger log)
     {
         _pipeline = pipeline;
@@ -76,6 +78,7 @@ public sealed class CaptureCoordinator
         _settings = settings;
         _undo = undo;
         _countdown = countdown;
+        _sound = sound;
         _log = log.ForContext<CaptureCoordinator>();
 
         // Desfeita de onde for - aviso, atalho ou bandeja -, a captura deixa de ser a
@@ -243,6 +246,7 @@ public sealed class CaptureCoordinator
             // garante que o usuario receba exatamente o que viu selecionado, mesmo que a
             // tela tenha mudado enquanto ele mirava.
             _lastRegion = chosen.Region;
+            _sound.Play();
             CapturedImage cropped = chosen.Frozen.Crop(chosen.Region);
 
             switch (chosen.Action)
@@ -385,6 +389,7 @@ public sealed class CaptureCoordinator
                 return;
             }
 
+            _sound.Play();
             await CopyTextFromAsync(chosen.Frozen.Crop(chosen.Region)).ConfigureAwait(true);
         }
         catch (Exception exception)
@@ -486,7 +491,9 @@ public sealed class CaptureCoordinator
     {
         try
         {
-            return Deliver(capture(), mode, active);
+            CapturedImage image = capture();
+            _sound.Play();
+            return Deliver(image, mode, active);
         }
         catch (Exception exception)
         {

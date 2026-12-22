@@ -523,7 +523,7 @@ editor já vale, sem reiniciar nada.
 | Seção | Para quê |
 |---|---|
 | `geral` | Iniciar com o Windows, iniciar elevado, tema |
-| `captura` | Modo padrão do seletor, escurecimento, linhas-guia, dimensões, lupa, cursor, atraso, aviso |
+| `captura` | Modo padrão do seletor, escurecimento, linhas-guia, dimensões, lupa, cursor, atraso, som, aviso |
 | `salvamento` | Pasta, subpasta por data, formato, qualidade JPEG, modelo de nome |
 | `areaDeTransferencia` | O que copiar, quais programas recebem o caminho e como ele é escrito |
 | `atalhos` | Combinações de teclas globais |

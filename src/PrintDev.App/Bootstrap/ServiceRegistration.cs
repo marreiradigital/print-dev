@@ -61,6 +61,7 @@ public static class ServiceRegistration
         services.AddSingleton<CleanupService>();
         services.AddSingleton<CapturePipeline>();
         services.AddSingleton<CaptureCountdown>();
+        services.AddSingleton<CaptureSound>();
         services.AddSingleton<CaptureCoordinator>();
         services.AddSingleton<TrayIconHost>();
 

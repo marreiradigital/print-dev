@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
+using PrintDev.Capture;
 using PrintDev.Core.Capture;
 using PrintDev.Core.Clipboard;
 using PrintDev.Core.Cloud;
@@ -44,6 +45,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     private readonly UpdateService _updates;
     private readonly CloudUploader _cloud;
     private readonly CloudLinkStore _links;
+    private readonly CaptureSound _sound;
 
     // A última configuração que a tela já mostra. Serve para reconhecer o aviso de
     // mudança que o próprio painel provocou (e que já foi refletido na tela) e distingui-lo
@@ -63,7 +65,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         AutoStartService autoStart,
         UpdateService updates,
         CloudUploader cloud,
-        CloudLinkStore links)
+        CloudLinkStore links,
+        CaptureSound sound)
     {
         _settings = settings;
         _paths = paths;
@@ -71,6 +74,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         _updates = updates;
         _cloud = cloud;
         _links = links;
+        _sound = sound;
 
         // O serviço verifica sozinho, em segundo plano. Quando ele descobre algo com o
         // painel aberto, a tela precisa acompanhar sem ninguém clicar em nada.
@@ -326,6 +330,21 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     {
         get => Math.Round(CaptureDelay.From(Read(s => s.Capture)).TotalSeconds);
         set => Write(s => s with { Capture = s.Capture with { DelayBeforeCaptureMs = (int)Math.Round(value) * 1000 } });
+    }
+
+    public bool PlaySound
+    {
+        get => Read(s => s.Capture.PlaySound);
+        set
+        {
+            Write(s => s with { Capture = s.Capture with { PlaySound = value } });
+
+            // Quem acabou de ligar um som quer ouvi-lo, e nao tirar uma captura para isso.
+            if (value)
+            {
+                _sound.Preview();
+            }
+        }
     }
 
     public bool ShowToast

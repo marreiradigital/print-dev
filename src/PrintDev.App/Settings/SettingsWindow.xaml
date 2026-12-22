@@ -286,6 +286,12 @@
 
                         <ui:Card Title="Depois da captura">
                             <ui:Stack Spacing="0">
+                                <ui:SettingRow Label="Som de captura"
+                                               Description="Um estalo curto de câmera quando a imagem é tirada.">
+                                    <ToggleButton Style="{StaticResource Toggle.Switch}"
+                                                  IsChecked="{Binding PlaySound}" />
+                                </ui:SettingRow>
+                                <Border Style="{StaticResource Row.Divider}" />
                                 <ui:SettingRow Label="Mostrar o aviso"
                                                Description="Miniatura, nome do arquivo e o botão Desfazer, no canto do monitor onde a captura aconteceu.">
                                     <ToggleButton x:Name="ToastToggle" Style="{StaticResource Toggle.Switch}"
